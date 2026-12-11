@@ -2,7 +2,7 @@
 title: "位置编码长度外推"
 date: "2025-05-28"
 tags: ["RoPE", "长度外推"]
-category: "大语言模型"
+category: "大模型基础"
 excerpt: "RoPE 能计算任意位置的旋转角，但这不等于模型能处理任意长度。本文介绍 PI、NTK-aware、Dynamic NTK 与 YaRN 等 RoPE 长度扩展方法。"
 ---
 

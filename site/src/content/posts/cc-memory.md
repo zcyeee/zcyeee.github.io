@@ -2,7 +2,7 @@
 title: "Claude Code 长期记忆机制"
 date: "2026-08-03"
 tags: ["Claude Code", "Memory"]
-category: "大语言模型"
+category: "Agent 应用"
 excerpt: "Claude Code 的长期记忆不是向量数据库，而是一套 Markdown 索引、模型相关性预取与 Agent 主动检索共同构成的文件系统。"
 ---
 

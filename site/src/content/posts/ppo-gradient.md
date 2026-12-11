@@ -2,7 +2,7 @@
 title: "PPO 梯度推导"
 date: "2025-08-20"
 tags: ["PPO", "策略梯度", "Actor-Critic"]
-category: "强化学习"
+category: "后训练优化"
 excerpt: "策略梯度经由 Actor-Critic 和重要性采样过渡到 PPO-Clip，核心在于理解 ratio 如何重加权旧策略样本，以及 clip 如何截断分段梯度。"
 ---
 

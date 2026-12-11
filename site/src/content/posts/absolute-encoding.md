@@ -2,7 +2,7 @@
 title: "绝对位置编码"
 date: "2025-05-12"
 tags: ["位置编码", "绝对位置编码"]
-category: "大语言模型"
+category: "大模型基础"
 excerpt: "Self-Attention 本身缺少顺序信息，绝对位置编码通过可学习向量或 Sinusoidal 函数为模型注入位置差异。"
 ---
 

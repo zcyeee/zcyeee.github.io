@@ -2,7 +2,7 @@
 title: "SFT 与 RL 中的 KL 散度"
 date: "2025-04-27"
 tags: ["KL 散度", "SFT", "RLHF"]
-category: "大语言模型"
+category: "后训练优化"
 excerpt: "梳理 SFT 与 RL 中 KL 散度方向的差异，说明正向 KL 的模式覆盖倾向，以及反向 KL 在奖励优化和策略约束中的作用。"
 ---
 

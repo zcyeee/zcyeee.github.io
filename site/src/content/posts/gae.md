@@ -2,7 +2,7 @@
 title: "GAE 与 Monte Carlo、TD Error"
 date: "2025-08-21"
 tags: ["PPO", "GAE", "TD Error"]
-category: "强化学习"
+category: "后训练优化"
 excerpt: "MC 估计无偏但方差较大，TD 估计方差小但引入自举偏差。GAE 权衡两者之间的优劣，是 PPO 中常用的优势估计方案。"
 ---
 

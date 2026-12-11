@@ -2,7 +2,7 @@
 title: "KL 散度的近似估计"
 date: "2025-03-28"
 tags: ["KL 散度", "估计器"]
-category: "数学基础"
+category: "数理方法"
 excerpt: "系统梳理 k1、k2、k3 三类 KL 近似估计器的定义、偏差-方差权衡与实践选型。"
 ---
 

@@ -2,7 +2,7 @@
 title: "Claude 加密思维链"
 date: "2026-07-23"
 tags: ["思维链", "CoT", "Claude"]
-category: "大语言模型"
+category: "大模型基础"
 excerpt: "Claude 等闭源模型通常会将思维链加密，本地无法直接解密出原文。但借助 prompt hack 仍可将其还原，并通过对照组实验验证。"
 ---
 

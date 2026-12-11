@@ -2,7 +2,7 @@
 title: "为什么需要 Harness"
 date: "2026-10-14"
 tags: ["Harness", "Agent"]
-category: "大语言模型"
+category: "Agent 应用"
 excerpt: "Harness 是模型权重之外、将模型能力接入实际任务的软件层。本文结合 Claude Code 源码，分析其在上下文管理、工具调度、子 Agent 编排与约束验证中解决的问题。"
 ---
 
