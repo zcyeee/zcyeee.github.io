@@ -102,8 +102,13 @@
   @apply block my-4 py-3 px-4 bg-muted/60 rounded-lg border border-border/50 overflow-x-auto;
 }
 
+/* KaTeX 按拉丁字形度量排布盒模型，CJK 回退字符（如 \underbrace 下的汉字）
+   及高耸的上下标常略微溢出盒边缘；设置 overflow-x: auto 时纵轴不能为 visible，
+   留出纵向 padding 可避免被 overflow-y: hidden 裁切 */
 .prose .katex-display {
   max-width: 100%;
+  margin: 0.5em 0;
+  padding: 0.5em 0;
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
