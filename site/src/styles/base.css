@@ -1,0 +1,151 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --motion-enter: 700ms;
+    --motion-offset: 20px;
+    --ease-enter: cubic-bezier(.25, .1, .25, 1);
+    --ease-travel: cubic-bezier(.33, .02, .22, 1);
+    --background: 42 39% 97%;
+    --foreground: 220 29% 17%;
+    --card: 0 0% 100%;
+    --card-foreground: 225 24% 16%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 225 24% 16%;
+    --primary: 219 47% 43%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 36 52% 94%;
+    --secondary-foreground: 226 24% 22%;
+    --muted: 38 34% 94%;
+    --muted-foreground: 218 12% 41%;
+    --accent: 202 46% 94%;
+    --accent-foreground: 226 34% 24%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 36 15% 82%;
+    --input: 32 25% 84%;
+    --ring: 232 58% 55%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 226 15% 12%;
+    --foreground: 36 24% 90%;
+    --card: 226 14% 15%;
+    --card-foreground: 36 24% 90%;
+    --popover: 226 14% 15%;
+    --popover-foreground: 36 24% 90%;
+    --primary: 215 65% 74%;
+    --primary-foreground: 226 18% 11%;
+    --secondary: 224 12% 20%;
+    --secondary-foreground: 36 20% 88%;
+    --muted: 225 12% 19%;
+    --muted-foreground: 224 12% 68%;
+    --accent: 210 18% 24%;
+    --accent-foreground: 204 38% 86%;
+    --destructive: 0 72% 50%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 224 12% 25%;
+    --input: 224 12% 25%;
+    --ring: 231 46% 72%;
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scrollbar-gutter: stable;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  /* 浏览器已预留滚动条宽度，避免 Radix 锁定滚动时给正文和固定导航重复补位。 */
+  @supports (scrollbar-gutter: stable) {
+    html body[data-scroll-locked] {
+      margin-right: 0 !important;
+      --removed-body-scroll-bar-size: 0px;
+    }
+
+    /* 全屏遮罩需要整个视口。锁定期间只给背景页面和固定导航保留滚动条位置。 */
+    html:has(> body[data-scroll-locked] > [data-slot="dialog-overlay"]) {
+      scrollbar-gutter: auto;
+    }
+
+    body[data-scroll-locked]:has(> [data-slot="dialog-overlay"]) :is(#root, #site-header) {
+      overflow: hidden;
+      scrollbar-gutter: stable;
+    }
+  }
+
+  ::selection {
+    @apply bg-primary/20 text-foreground;
+  }
+}
+
+@layer components {
+  .profile-name-zh {
+    @apply font-display text-[2rem] font-semibold leading-normal tracking-[0.09em] sm:text-[2.4375rem];
+  }
+
+  .page-heading {
+    @apply font-display text-3xl font-semibold tracking-widest sm:text-4xl;
+  }
+
+  .section-heading {
+    @apply font-display text-xl font-semibold tracking-wider sm:text-2xl;
+  }
+
+  .article-frame {
+    @apply mx-auto w-full max-w-3xl px-4 sm:px-6 md:max-w-4xl lg:max-w-5xl lg:px-8;
+  }
+
+  .link-arrow {
+    @apply size-4 shrink-0 transition-[color,transform] duration-300 group-hover:translate-x-1 group-hover:text-primary group-focus-visible:text-primary motion-reduce:transition-none motion-reduce:group-hover:translate-x-0;
+  }
+
+  .text-link {
+    background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+    transition: background-size 260ms ease-out, color 200ms ease-out;
+  }
+
+  .text-link:is(:hover, :focus-visible),
+  .group:is(:hover, :focus-visible) .text-link {
+    color: hsl(var(--primary));
+    background-size: 100% 1px;
+  }
+}
+
+.paper-surface {
+  border: 1px solid hsl(var(--border) / .76);
+  border-radius: 16px;
+  background: hsl(var(--background) / .94);
+  box-shadow: 0 3px 8px rgb(35 40 55 / .035), 0 16px 42px -10px rgb(35 40 55 / .16);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+}
+
+.dark .paper-surface {
+  background: hsl(var(--card) / .94);
+  box-shadow: 0 12px 38px rgb(0 0 0 / .32);
+}
+
+.reading-arrow {
+  opacity: .18;
+}
+
+.group:is(:hover, :focus-visible) .reading-arrow {
+  opacity: 1;
+  transform: none;
+}

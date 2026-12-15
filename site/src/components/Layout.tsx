@@ -1,434 +1,238 @@
-import { motion } from 'framer-motion';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Home, BookOpen, Camera, Archive } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { Outlet, ScrollRestoration, useLocation, useViewTransitionState } from 'react-router-dom';
+import { BookOpen, Rss } from 'lucide-react';
 import { siteConfig } from '@/data/siteConfig';
-import { isReactSnapPrerender } from '@/lib/prerender';
-import { useSkipEntryAnimation } from '@/hooks/use-skip-entry-animation';
-import { usePostPrefetch } from '@/hooks/use-post-prefetch';
+import { usePostPrefetch } from '@/article/use-post-prefetch';
 import { useHydrationSafeSearchParams } from '@/hooks/use-hydration-safe-search-params';
+import { getScrollKey, titleInView, useReadingPosition } from '@/hooks/use-reading-position';
+import { SectionLink } from '@/components/SectionLink';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { getPostBySlug } from '@/content/posts-loader';
+import './navigation.css';
 
-const iconMap: Record<string, React.ElementType> = {
-  Home,
-  BookOpen,
-  Archive,
-  Camera,
-};
+function useNavElevation() {
+  const navRef = useRef<HTMLElement>(null);
 
-const normalizePath = (path: string) => {
-  if (path === '/') return path;
-  return path.replace(/\/+$/, '');
-};
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    // 只在页首的 72px 内更新胶囊，不让滚动触发整个 Layout 重渲染。
+    let previous = 0;
+    const update = () => {
+      const lift = Math.min(1, Math.max(0, window.scrollY / 72));
+      if (lift === previous) return;
+      previous = lift;
+      nav.style.setProperty('--nav-lift', String(lift));
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
 
-interface LayoutProps {
-  children: React.ReactNode;
+  return navRef;
 }
 
-export function Layout({ children }: LayoutProps) {
-  const location = useLocation();
-  const searchParams = useHydrationSafeSearchParams();
-  // 正文与渲染栈都是按需加载的，靠意图预取把它们提前备好，站内切文章才不会闪 loading
-  usePostPrefetch();
-  const currentPath = useMemo(() => normalizePath(location.pathname), [location.pathname]);
-  const activeNavPath = currentPath.startsWith('/blog/') ? '/blog' : currentPath;
-  const articleTitle = useMemo(() => {
-    const slug = currentPath.match(/^\/blog\/([^/]+)$/)?.[1];
-    if (!slug) return null;
-
-    try {
-      return getPostBySlug(decodeURIComponent(slug))?.title ?? null;
-    } catch {
-      return null;
-    }
-  }, [currentPath]);
-  const blogNavTarget = useMemo(() => {
-    if (!currentPath.startsWith('/blog/')) return '/blog';
-
-    const page = Number(searchParams.get('page'));
-    return Number.isInteger(page) && page > 1 ? `/blog?page=${page}` : '/blog';
-  }, [currentPath, searchParams]);
-  /** react-snap 拍快照时：UA 为 ReactSnap，只输出静态壳 */
-  const isSnap = isReactSnapPrerender();
-  /** 首屏不重播入场动画，避免快照已画好的导航栏又滑入一次 */
-  const skipEntry = useSkipEntryAnimation();
-  /** 真实浏览器 hydration 首帧须与快照 DOM 一致（内层为 div），再启用 framer-motion */
-  const [enableNavMotion, setEnableNavMotion] = useState(false);
-  const [isHydrated, setIsHydrated] = useState(false);
-  const navContainerRef = useRef<HTMLDivElement | null>(null);
-  const navLinkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
-  const navMotionFallbackTimerRef = useRef<number | null>(null);
-  const hasEnabledNavMotionRef = useRef(false);
-  const hasTriggeredNavEnterRef = useRef(false);
-  const lastIndicatorCenterRef = useRef<number | null>(null);
-  const lastPositionedPathRef = useRef<string | null>(null);
-  const [indicatorStyle, setIndicatorStyle] = useState<{ x: number; y: number; width: number; height: number; isVisible: boolean }>({
-    x: 0,
-    y: 0,
-    width: 0,
-    height: 0,
-    isVisible: false,
-  });
-  const [indicatorDuration, setIndicatorDuration] = useState(0);
-  const [isIndicatorReady, setIsIndicatorReady] = useState(false);
-  const [showArticleTitle, setShowArticleTitle] = useState(false);
+function useReadingHeader(articleTitle?: string) {
+  const [showTitle, setShowTitle] = useState(false);
+  const progressRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    // 带章节锚点打开时（如从目录里复制的链接），浏览器已经滚到了那个标题，不能再拉回顶部
-    if (window.location.hash) return;
-    const restorePage = sessionStorage.getItem('blogScrollRestorePage');
-    if (location.pathname === '/blog' && restorePage) return;
-    const restoreArchive = sessionStorage.getItem('archiveScrollRestore');
-    if (location.pathname === '/archive' && restoreArchive) return;
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-  }, [location.pathname]);
+    const progress = progressRef.current;
+    const heading = document.querySelector('main h1');
+    const article = document.querySelector('main article');
+    if (!articleTitle || !progress || !heading || !article) return;
+    const touch = window.matchMedia('(pointer: coarse)');
+    // Safari 到达页面两端时可能继续报告越界的 scrollY，回弹不算反向阅读。
+    const scrollPosition = () => Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
+    let lastY = scrollPosition();
+    let delta = 0;
+    let frame = 0;
 
-  useEffect(() => {
-    const desktopQuery = window.matchMedia('(min-width: 768px)');
-    let lastScrollY = window.scrollY;
-    let accumulatedDelta = 0;
-    let animationFrame = 0;
-
-    const resetTitle = () => {
-      lastScrollY = window.scrollY;
-      accumulatedDelta = 0;
-      setShowArticleTitle(false);
-    };
-
-    const updateFromScroll = () => {
-      animationFrame = 0;
-      const nextScrollY = window.scrollY;
-      const delta = nextScrollY - lastScrollY;
-      lastScrollY = nextScrollY;
-
-      if (!articleTitle || !desktopQuery.matches || nextScrollY <= 32) {
-        accumulatedDelta = 0;
-        setShowArticleTitle(false);
+    const update = () => {
+      frame = 0;
+      const y = scrollPosition();
+      const movement = y - lastY;
+      lastY = y;
+      // Reach 100% at the end of the article, excluding sharing controls and footer.
+      const end = window.scrollY + article.getBoundingClientRect().bottom - window.innerHeight;
+      const pastTitle = heading.getBoundingClientRect().bottom <= progress.getBoundingClientRect().bottom;
+      const fraction = end > 0 ? Math.min(1, Math.max(0, lastY / end)) : 0;
+      progress.style.transform = `scaleX(${fraction})`;
+      if (!pastTitle) {
+        delta = 0;
+        setShowTitle(false);
         return;
       }
-
-      if (delta === 0) return;
-      if (Math.sign(delta) !== Math.sign(accumulatedDelta)) {
-        accumulatedDelta = delta;
-      } else {
-        accumulatedDelta += delta;
+      // 触屏下滑需要更明确的阅读意图，上滑则更快唤回导航。窗口大小变化不打断累计。
+      if (!movement) return;
+      if (Math.sign(movement) !== Math.sign(delta)) delta = 0;
+      delta += movement;
+      const threshold = touch.matches ? (delta > 0 ? 24 : 16) : 10;
+      if (Math.abs(delta) >= threshold) {
+        setShowTitle(delta > 0);
+        delta = 0;
       }
-
-      // A small threshold prevents trackpad noise from repeatedly swapping the header.
-      if (Math.abs(accumulatedDelta) < 10) return;
-      setShowArticleTitle(accumulatedDelta > 0);
-      accumulatedDelta = 0;
     };
 
-    const handleScroll = () => {
-      if (animationFrame !== 0) return;
-      animationFrame = window.requestAnimationFrame(updateFromScroll);
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
     };
-
-    resetTitle();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    desktopQuery.addEventListener('change', resetTitle);
-
+    const observer = new ResizeObserver(schedule);
+    observer.observe(article);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
     return () => {
-      window.removeEventListener('scroll', handleScroll);
-      desktopQuery.removeEventListener('change', resetTitle);
-      if (animationFrame !== 0) window.cancelAnimationFrame(animationFrame);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      setShowTitle(false);
     };
   }, [articleTitle]);
 
-  const enableNavMotionOnce = useCallback(() => {
-    if (hasEnabledNavMotionRef.current) return;
-    hasEnabledNavMotionRef.current = true;
-    if (navMotionFallbackTimerRef.current !== null) {
-      window.clearTimeout(navMotionFallbackTimerRef.current);
-      navMotionFallbackTimerRef.current = null;
-    }
-    setEnableNavMotion(true);
-  }, []);
+  return { showTitle: !!articleTitle && showTitle, progressRef };
+}
 
-  const setNavContainerNode = useCallback((node: HTMLDivElement | null) => {
-    navContainerRef.current = node;
-    if (!node) {
-      if (navMotionFallbackTimerRef.current !== null) {
-        window.clearTimeout(navMotionFallbackTimerRef.current);
-        navMotionFallbackTimerRef.current = null;
-      }
-      return;
-    }
-    if (isSnap || hasTriggeredNavEnterRef.current) return;
+function useProfileTransition(locationKey: string) {
+  const aboutTransition = useViewTransitionState('/about');
+  const homeTransition = useViewTransitionState('/');
+  const blogTransition = useViewTransitionState('/blog');
+  const active = aboutTransition && (homeTransition || blogTransition);
+  const canShare = useRef(true);
 
-    hasTriggeredNavEnterRef.current = true;
-
-    // 首屏的 nav-slide-down 是随快照一起渲染的，首帧就已经在播，不需要（也不能）
-    // 等 hydration 再挂一次。动画可能在 JS 就绪前就放完，animationend 收不到，
-    // 所以这里直接启用交互动画，不走 animationend 那条路径。
-    if (skipEntry) {
-      enableNavMotionOnce();
-      return;
-    }
-
-    setIsHydrated(true);
-
-    // 移动端偶发 animationend 丢失时，仍在入场结束后开启交互动画。
-    navMotionFallbackTimerRef.current = window.setTimeout(() => {
-      enableNavMotionOnce();
-    }, 700);
-  }, [enableNavMotionOnce, isSnap, skipEntry]);
-
-  const handleHeaderAnimationEnd = useCallback((event: React.AnimationEvent<HTMLElement>) => {
-    if (event.target !== event.currentTarget || event.animationName !== 'navSlideDown') return;
-    // 快照里的导航项必须停在静态 div：hydration 首帧渲染的是它，motion.div 会多出 tabindex
-    if (isSnap) return;
-    enableNavMotionOnce();
-  }, [enableNavMotionOnce, isSnap]);
-
-  const navItems = useMemo(() => siteConfig.navItems.map(item => ({
-    ...item,
-    normalizedPath: normalizePath(item.path),
-    icon: iconMap[item.icon] || Home
-  })), []);
-
-
-  const hoverTransition = { duration: 0.24, ease: [0.25, 0.1, 0.25, 1] as [number, number, number, number] };
-  const indicatorTransition = { duration: indicatorDuration, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] };
-  const indicatorInset = 0;
-  const indicatorMinDuration = 1.0;
-  const indicatorMaxDuration = 1.6;
-  const indicatorPixelsPerSecond = 330;
-
-  const updateIndicator = useCallback(() => {
-    const navContainer = navContainerRef.current;
-    const activeLink = navLinkRefs.current[activeNavPath];
-    if (!navContainer || !activeLink) return;
-
-    const containerRect = navContainer.getBoundingClientRect();
-    const activeRect = activeLink.getBoundingClientRect();
-    const nextX = activeRect.left - containerRect.left + indicatorInset;
-    const nextY = activeRect.top - containerRect.top + indicatorInset;
-    const nextWidth = Math.max(activeRect.width - indicatorInset * 2, 0);
-    const nextHeight = Math.max(activeRect.height - indicatorInset * 2, 0);
-    const nextCenter = nextX + nextWidth / 2;
-    const prevCenter = lastIndicatorCenterRef.current;
-    const isNavigation =
-      lastPositionedPathRef.current !== null &&
-      lastPositionedPathRef.current !== activeNavPath;
-
-    if (isNavigation && prevCenter !== null) {
-      const distance = Math.abs(nextCenter - prevCenter);
-      const adaptiveDuration = Math.min(
-        indicatorMaxDuration,
-        Math.max(indicatorMinDuration, distance / indicatorPixelsPerSecond)
-      );
-      setIndicatorDuration(adaptiveDuration);
-    } else {
-      // 非路由切换（首屏二次测量、resize、字体回流等）时直接对齐，避免出现“先错位再平移”。
-      setIndicatorDuration(0);
-    }
-
-    lastIndicatorCenterRef.current = nextCenter;
-    lastPositionedPathRef.current = activeNavPath;
-
-    setIndicatorStyle({
-      x: nextX,
-      y: nextY,
-      width: nextWidth,
-      height: nextHeight,
-      isVisible: true,
-    });
-  }, [activeNavPath, indicatorInset, indicatorMaxDuration, indicatorMinDuration, indicatorPixelsPerSecond]);
-
-  useEffect(() => {
-    if (isSnap || isIndicatorReady) return;
-
-    let rafId = 0;
-    let frameCount = 0;
-    let stableFrameCount = 0;
-    let prevX: number | null = null;
-    let prevWidth: number | null = null;
-    let cancelled = false;
-
-    const waitForStablePosition = () => {
-      if (cancelled) return;
-
-      const navContainer = navContainerRef.current;
-      const activeLink = navLinkRefs.current[activeNavPath];
-      if (!navContainer || !activeLink) {
-        rafId = requestAnimationFrame(waitForStablePosition);
-        return;
-      }
-
-      const containerRect = navContainer.getBoundingClientRect();
-      const activeRect = activeLink.getBoundingClientRect();
-      const nextX = activeRect.left - containerRect.left + indicatorInset;
-      const nextWidth = Math.max(activeRect.width - indicatorInset * 2, 0);
-
-      const isStable =
-        prevX !== null &&
-        prevWidth !== null &&
-        Math.abs(nextX - prevX) < 0.5 &&
-        Math.abs(nextWidth - prevWidth) < 0.5;
-
-      stableFrameCount = isStable ? stableFrameCount + 1 : 0;
-      prevX = nextX;
-      prevWidth = nextWidth;
-      frameCount += 1;
-
-      updateIndicator();
-
-      // 仅在真实浏览器中、导航布局稳定后再显示指示器，避免首屏预渲染闪烁。
-      if (stableFrameCount >= 1 || frameCount >= 45) {
-        setIndicatorDuration(0);
-        setIsIndicatorReady(true);
-        return;
-      }
-
-      rafId = requestAnimationFrame(waitForStablePosition);
-    };
-
-    rafId = requestAnimationFrame(waitForStablePosition);
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(rafId);
-    };
-  }, [activeNavPath, indicatorInset, isIndicatorReady, isSnap, updateIndicator]);
-
+  // 过渡开始时检查旧页，locationKey 变化时检查恢复滚动位置后的新页。
+  // 任一端的姓名不完整可见，就保留页面自身的淡入淡出。
   useLayoutEffect(() => {
-    if (isSnap || !isIndicatorReady) return;
-    updateIndicator();
-  }, [isIndicatorReady, isSnap, updateIndicator]);
+    if (!active) {
+      canShare.current = true;
+      return;
+    }
+    if (!canShare.current) return;
+    const heading = document.querySelector<HTMLElement>('main h1');
+    if (!heading || !titleInView(heading)) {
+      canShare.current = false;
+      return;
+    }
+    heading.classList.add('profile-travel');
+    return () => heading.classList.remove('profile-travel');
+  }, [active, locationKey]);
+}
 
-  useEffect(() => {
-    if (isSnap || !isIndicatorReady) return;
-    window.addEventListener('resize', updateIndicator);
-    return () => window.removeEventListener('resize', updateIndicator);
-  }, [isIndicatorReady, isSnap, updateIndicator]);
-
-  const showStaticActiveIndicator = !isIndicatorReady;
+function NavIndicator({ index }: { index: number }) {
+  // Commit duration and destination together. CSS can then reverse a slide
+  // from its current position, even on a second click mid-transition.
+  const [slide, setSlide] = useState({ index, steps: 0 });
+  if (slide.index !== index) {
+    setSlide({ index, steps: Math.abs(index - slide.index) });
+  }
 
   return (
-    <div className="min-h-screen relative bg-background transition-colors duration-300">
-      {/* Background Effects */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,hsl(var(--primary)/0.045),transparent_34%),radial-gradient(circle_at_85%_15%,hsl(var(--accent)/0.24),transparent_30%),linear-gradient(135deg,hsl(var(--background)),hsl(var(--secondary)/0.22)_48%,hsl(var(--background)))] dark:bg-[radial-gradient(circle_at_top_left,hsl(var(--primary)/0.045),transparent_34%),radial-gradient(circle_at_85%_10%,hsl(var(--accent)/0.08),transparent_30%),linear-gradient(135deg,hsl(var(--background)),hsl(var(--background))_48%,hsl(var(--muted)/0.16))]" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,hsl(var(--background)/0.15),hsl(var(--background)/0.78))]" />
-      </div>
+    <span
+      aria-hidden="true"
+      className="nav-indicator"
+      style={{
+        width: `${100 / siteConfig.navItems.length}%`,
+        transform: `translateX(${index * 100}%)`,
+        '--nav-duration': `${slide.steps ? 280 + (slide.steps - 1) * 50 : 0}ms`,
+      } as CSSProperties}
+    >
+      {/* 只重启内层的拉伸，外层平移在快速连点时可以从当前位置折返。 */}
+      <span key={index} className="block h-full rounded-full bg-primary/10 dark:bg-primary/15" />
+    </span>
+  );
+}
 
-      {/* Navigation Bar */}
-      {/*
-        A dialog locks scrolling by hiding the body scrollbar and padding the body by its width.
-        This bar is fixed, so it misses that padding and would drift as the viewport widens —
-        react-remove-scroll exposes the removed width for exactly this compensation.
-      */}
-      <header
-        className={`fixed top-0 left-0 right-0 z-50 pr-[var(--removed-body-scroll-bar-size,0px)] ${skipEntry || isHydrated ? 'nav-slide-down' : ''}`}
-        onAnimationEnd={handleHeaderAnimationEnd}
-      >
-        <div className="mx-4 mt-4">
-          <nav className="max-w-4xl mx-auto bg-card/95 backdrop-blur-xl rounded-full border border-border/60 shadow-lg shadow-primary/5 dark:shadow-black/25">
-            <div ref={setNavContainerNode} className="relative grid overflow-hidden rounded-full">
-              <div
-                className={`relative col-start-1 row-start-1 flex items-center justify-center gap-1 px-2 py-2 transition-[opacity,transform] [transition-duration:420ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-                  showArticleTitle ? '-translate-y-2 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
-                }`}
-                aria-hidden={showArticleTitle}
-                inert={showArticleTitle ? true : undefined}
-              >
-                {/* 指示器依赖 getBoundingClientRect：不参与 react-snap 快照，仅在真实浏览器布局就绪后挂载 */}
-                {!isSnap && isIndicatorReady && indicatorStyle.isVisible && (
-                  <motion.div
-                    className="absolute left-0 top-0 rounded-full z-0 pointer-events-none bg-[hsl(var(--primary)/0.12)] shadow-sm shadow-primary/10 dark:bg-[hsl(var(--primary)/0.18)]"
-                    animate={{ x: indicatorStyle.x, y: indicatorStyle.y, width: indicatorStyle.width, height: indicatorStyle.height }}
-                    initial={false}
-                    transition={indicatorTransition}
-                  />
-                )}
-                {navItems.map((item) => {
-                  const isActive = item.normalizedPath === activeNavPath;
-                  const Icon = item.icon;
-                  const itemClassName = `
-                          relative flex items-center gap-1.5 sm:gap-2 px-3 min-[386px]:px-2.5 sm:px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors
-                          ${isActive
-                            ? 'text-primary'
-                            : 'text-muted-foreground hover:text-foreground'
-                          }
-                        `;
+export function Layout() {
+  const location = useLocation();
+  const navRef = useNavElevation();
+  const readingSource = useReadingPosition();
+  // 搜索词和分类只随站内 history 传递，不放进分享的文章链接。
+  const params = useHydrationSafeSearchParams(readingSource?.blogSearch);
+  const path = location.pathname.replace(/\/+$/, '') || '/';
+  const slug = path.match(/^\/blog\/([^/]+)$/)?.[1];
+  const articleTitle = slug ? getPostBySlug(slug)?.title : undefined;
+  const activePath = slug || path === '/blog' ? '/' : path;
+  const activeIndex = siteConfig.navItems.findIndex(item => item.path === activePath);
+  const { showTitle, progressRef } = useReadingHeader(articleTitle);
+  useProfileTransition(location.key);
+  const blogTarget = slug && params.get('from') !== 'archive' ? { pathname: '/', search: params.toString() } : '/';
+  usePostPrefetch();
 
-                  return (
-                    <Link
-                      key={item.path}
-                      to={item.normalizedPath === '/blog' ? blogNavTarget : item.path}
-                      ref={(node) => {
-                        navLinkRefs.current[item.normalizedPath] = node;
-                      }}
-                      className="relative block"
-                    >
-                      {!enableNavMotion ? (
-                        <div className={itemClassName}>
-                          {showStaticActiveIndicator && isActive && (
-                            <span
-                              aria-hidden="true"
-                              className="absolute inset-0 rounded-full z-0 pointer-events-none bg-[hsl(var(--primary)/0.12)] shadow-sm shadow-primary/10 dark:bg-[hsl(var(--primary)/0.18)]"
-                            />
-                          )}
-                          <Icon className="hidden min-[386px]:block w-4 h-4 relative z-10" />
-                          <span className="relative z-10">{item.label}</span>
-                        </div>
-                      ) : (
-                        <motion.div
-                          whileHover={{ scale: 1.05 }}
-                          whileTap={{ scale: 0.95 }}
-                          transition={hoverTransition}
-                          className={itemClassName}
-                        >
-                          {showStaticActiveIndicator && isActive && (
-                            <span
-                              aria-hidden="true"
-                              className="absolute inset-0 rounded-full z-0 pointer-events-none bg-[hsl(var(--primary)/0.12)] shadow-sm shadow-primary/10 dark:bg-[hsl(var(--primary)/0.18)]"
-                            />
-                          )}
-                          <Icon className="hidden min-[386px]:block w-4 h-4 relative z-10" />
-                          <span className="relative z-10">{item.label}</span>
-                        </motion.div>
-                      )}
-                    </Link>
-                  );
-                })}
-                <ThemeToggle />
-              </div>
-
-              {articleTitle && (
-                <div
-                  className={`col-start-1 row-start-1 flex min-w-0 items-center justify-center gap-2 px-6 py-2 text-sm font-semibold transition-[opacity,transform] [transition-duration:420ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:text-[15px] ${
-                    showArticleTitle
-                      ? 'translate-y-0 opacity-100'
-                      : 'translate-y-2 opacity-0 pointer-events-none'
+  return (
+    <div className="flex min-h-svh flex-col">
+      <ScrollRestoration getKey={getScrollKey} />
+      <header data-share-hide="" id="site-header" className="nav-slide-down pointer-events-none fixed inset-x-0 top-0 z-50 pr-[var(--removed-body-scroll-bar-size,0px)]">
+        <nav
+          ref={navRef}
+          aria-label="主导航"
+          data-reading={showTitle || undefined}
+          className="site-nav pointer-events-auto relative mx-auto mt-4 grid w-[calc(100%-2rem)] max-w-[23rem] grid-cols-[minmax(0,1fr)_auto] items-center overflow-hidden rounded-full border py-0.5 pl-1.5 pr-0.5 backdrop-blur-xl"
+        >
+          <div
+            className={`nav-layer col-start-1 row-start-1 flex items-center ${showTitle ? '-translate-y-2 opacity-0' : ''}`}
+            inert={showTitle}
+          >
+            <div className="nav-items relative grid flex-1 grid-flow-col auto-cols-fr">
+              {activeIndex !== -1 && <NavIndicator index={activeIndex} />}
+              {siteConfig.navItems.map(({ path: href, label }) => (
+                <SectionLink
+                  key={href}
+                  to={href === '/' ? blogTarget : href}
+                  state={readingSource?.section === href ? { restoreKey: readingSource.scrollKey } : undefined}
+                  aria-current={activePath === href ? 'page' : undefined}
+                  className={`relative flex h-11 items-center justify-center text-sm tracking-wider transition-colors duration-200 focus-visible:rounded-full focus-visible:outline-primary focus-visible:-outline-offset-2 ${
+                    activePath === href ? 'font-medium text-primary' : 'text-foreground/75'
                   }`}
-                  aria-hidden={!showArticleTitle}
                 >
-                  <BookOpen className="h-4 w-4 shrink-0 text-primary" />
-                  <span className="truncate">{articleTitle}</span>
-                </div>
-              )}
+                  {label}
+                </SectionLink>
+              ))}
             </div>
-          </nav>
-        </div>
+            <span className="ml-1.5 mr-0.5 h-3.5 w-px bg-border/80" aria-hidden="true" />
+            <ThemeToggle />
+          </div>
+          {articleTitle && (
+            <div
+              aria-hidden={!showTitle}
+              className={`nav-layer reading-title pointer-events-none col-start-1 row-start-1 flex min-w-0 items-center justify-center gap-2 px-4 text-sm font-medium ${
+                showTitle ? '' : 'translate-y-2 opacity-0'
+              }`}
+            >
+              <BookOpen className="size-4 shrink-0 text-primary" />
+              <span className="truncate">{articleTitle}</span>
+            </div>
+          )}
+          {articleTitle && (
+            <>
+              {/* 目录入口独占一列，导航切换为文章标题时仍可操作；没有入口时不占宽度。 */}
+              <div id="article-toc-slot" className="col-start-2 row-start-1 flex" />
+              <span
+                ref={progressRef}
+                aria-hidden="true"
+                className="reading-progress pointer-events-none absolute inset-x-5 bottom-0 h-[1.5px] origin-left scale-x-0 rounded-full bg-primary/65"
+              />
+            </>
+          )}
+        </nav>
       </header>
 
-      {/* Main Content */}
-      <main className="relative z-10 pt-24">
-        {children}
+      <main
+        data-article={slug}
+        className="flex-1 pt-24"
+        style={{ '--page-view': slug ? 'article' : `section-${activeIndex}` } as CSSProperties}
+      >
+        <Outlet />
       </main>
 
-      {/* Footer */}
-      <footer className="relative z-10 py-8 border-t border-border/30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-xs sm:text-sm text-muted-foreground">
-              {siteConfig.footerText}
-            </p>
-            <div className="hidden md:flex items-center gap-4" />
-          </div>
+      {/* 文章页的小帆船已经分隔了正文和页脚。 */}
+      <footer data-share-hide="" className={articleTitle ? 'article-frame' : 'mx-auto w-full max-w-5xl px-6 sm:px-10'}>
+        <div className={`flex items-center justify-between text-xs text-muted-foreground ${
+          articleTitle ? 'px-1 pb-6 pt-2 md:px-6' : 'border-t border-border/70 py-7'
+        }`}>
+          <p>{siteConfig.footerText}</p>
+          <a className="inline-flex items-center gap-1.5 py-1 hover:text-primary" href={`${siteConfig.siteUrl}/rss.xml`} type="application/rss+xml">
+            <Rss className="size-3.5" aria-hidden="true" /> RSS
+          </a>
         </div>
       </footer>
     </div>

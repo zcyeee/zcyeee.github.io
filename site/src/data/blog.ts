@@ -1,10 +1,12 @@
-export const macroTags = [
-    { name: '大模型基础', desc: '模型架构与核心原理' },
-    { name: '后训练优化', desc: '对齐微调与强化学习' },
-    { name: 'Agent 应用', desc: '智能体系统与实践' },
-    { name: '数理方法', desc: '数学推导与优化理论' },
-    { name: '工程知识', desc: '开发工具与最佳实践' },
-    { name: '日常随笔', desc: '日常记录与思考' },
+/** 首页筛选的展示顺序；保留尚未发布文章的分类。 */
+export const CATEGORIES = [
+    '大模型基础',
+    '后训练优化',
+    'Agent 应用',
+    '数理方法',
+    '工程知识',
+    '日常随笔',
 ];
 
-export const CATEGORIES = macroTags.map((t) => t.name);
+/** 首页精选，按展示顺序填写文章的文件名（不含 .md）。 */
+export const featuredSlugs = ['tim-policy-drift', 'cc-memory'];

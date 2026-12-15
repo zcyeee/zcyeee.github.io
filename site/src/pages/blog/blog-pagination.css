@@ -1,0 +1,48 @@
+/* 短末页允许滚动停在页面底部，不为对齐列表起点而撑开页码与页脚。 */
+main:has(.blog-pagination) {
+  flex: none;
+}
+
+.page-number {
+  @apply relative flex size-9 max-w-full items-center justify-center rounded-full tabular-nums hover:text-primary disabled:pointer-events-none disabled:opacity-30 aria-[current=page]:font-semibold aria-[current=page]:text-primary sm:size-10;
+}
+
+.page-indicator::before,
+.page-number::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+}
+
+.page-indicator::before { background: hsl(var(--primary) / .11); }
+.page-number:not([aria-current]):is(:hover, :focus-visible)::before {
+  background: hsl(var(--primary) / .055);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-indicator { transition: transform 300ms var(--ease-travel); }
+  .page-number { transition: color 160ms, transform 120ms, font-weight 160ms; }
+  .page-number::before { transition: background-color 160ms; }
+  .page-number:active { transform: scale(.94); }
+  .page-number svg { transition: transform 180ms ease-out; }
+  .page-number:first-of-type:hover svg { transform: translateX(-2px); }
+  .page-number:last-of-type:hover svg { transform: translateX(2px); }
+
+  /* 旧页整体淡出后再换页。外层先恢复，让新文章的错峰入场主导节奏。 */
+  main:has(#writing),
+  main:has(#writing) + footer {
+    transition: opacity 200ms var(--ease-enter);
+  }
+
+  main:has(#writing[aria-busy="true"]),
+  main:has(#writing[aria-busy="true"]) + footer {
+    opacity: 0;
+    transition: opacity 240ms ease-in;
+  }
+
+  .page-row {
+    --motion-offset: 8px;
+    animation: enterUp 380ms var(--ease-enter) backwards;
+  }
+}

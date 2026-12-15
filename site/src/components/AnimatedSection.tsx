@@ -1,5 +1,5 @@
-import { motion, useInView } from 'framer-motion';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useInView } from 'framer-motion';
+import { useCallback, useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { useSkipEntryAnimation } from '@/hooks/use-skip-entry-animation';
 import { useRevealWhenScrolledPast } from '@/hooks/use-scrolled-past';
 import { isReactSnapPrerender } from '@/lib/prerender';
@@ -11,32 +11,18 @@ interface AnimatedSectionProps {
   children: ReactNode;
   className?: string;
   delay?: number;
-  direction?: 'up' | 'down' | 'left' | 'right' | 'none';
   margin?: InViewMargin;
   amount?: number | 'some' | 'all';
 }
 
-const directionVariants = {
-  up: { y: 60, opacity: 0 },
-  down: { y: -60, opacity: 0 },
-  left: { x: 60, opacity: 0 },
-  right: { x: -60, opacity: 0 },
-  none: { opacity: 0, scale: 0.95 },
-};
-
-const visibleState = { x: 0, y: 0, opacity: 1, scale: 1 };
-
-export function AnimatedSection({
-  children,
-  className = '',
-  delay = 0,
-  direction = 'up',
+function useSectionEntry({
   margin = '-100px',
   amount = 0.15,
-}: AnimatedSectionProps) {
+}: Pick<AnimatedSectionProps, 'margin' | 'amount'>) {
   const ref = useRef<HTMLDivElement | null>(null);
   const isInView = useInView(ref, { once: true, margin, amount });
-  const [hasEntered, setHasEntered] = useState(false);
+  // 瞬间滚过的区块也要显示，但不能把它当成首屏，重新等待整段入场。
+  const [entrySource, setEntrySource] = useState<'initial' | 'passed'>();
   const skipEntry = useSkipEntryAnimation();
   /** 首屏区块是否已被「收回」到入场起始态，等着滚进视口再播。详见下方 effect。 */
   const [retracted, setRetracted] = useState(false);
@@ -44,7 +30,7 @@ export function AnimatedSection({
   const setNode = useCallback(
     (node: HTMLDivElement | null) => {
       ref.current = node;
-      if (!node || hasEntered) return;
+      if (!node || entrySource) return;
       const rect = node.getBoundingClientRect();
       const viewHeight = window.innerHeight || document.documentElement.clientHeight;
       const viewWidth = window.innerWidth || document.documentElement.clientWidth;
@@ -54,10 +40,10 @@ export function AnimatedSection({
         rect.right >= 0 &&
         rect.left <= viewWidth;
       if (isVisible) {
-        setHasEntered(true);
+        setEntrySource('initial');
       }
     },
-    [hasEntered]
+    [entrySource]
   );
 
   // CSS 入场没有视口概念，屏幕外的区块会跟着首帧一起播完 —— 等用户滚下去时早已全部
@@ -87,71 +73,43 @@ export function AnimatedSection({
     return () => cancelAnimationFrame(id);
   }, [skipEntry, retracted]);
 
-  const revealFromScrolledPast = useCallback(() => setHasEntered(true), []);
+  const revealFromScrolledPast = useCallback(() => setEntrySource('passed'), []);
 
-  // 收回之后是否还压着起始态。isInView 一旦为真（once: true 会一直保持），
-  // class 就换回 .enter-*，动画这时才真正播一次。
-  const holdingStart = retracted && !isInView && !hasEntered;
+  // 首屏、站内切换和滚动揭示共用 CSS 动画。只有站内新挂载或已经收回的
+  // 屏外区块才需要等视口信号；快照和 hydration 首帧始终直接输出 enter-*。
+  const holdingStart = (!skipEntry || retracted) && !isInView && !entrySource;
+  useRevealWhenScrolledPast(ref, holdingStart, revealFromScrolledPast);
 
-  useRevealWhenScrolledPast(
-    ref,
-    skipEntry ? holdingStart : !(hasEntered || isInView),
-    revealFromScrolledPast
-  );
-
-  // 首屏（含 react-snap 快照）走 CSS 入场：class 随快照一起落地，浏览器首帧即起播，
-  // 不依赖 JS，hydration 时两端 DOM 一致，因此不会闪。此处刻意不用 motion.div，
-  // 避免 framer-motion 写入的内联 style 与 CSS 动画互相干扰。
-  if (skipEntry) {
-    return (
-      <div
-        ref={ref}
-        className={`${holdingStart ? 'entry-pending' : 'enter'}-${direction} ${className}`}
-        style={delay ? { animationDelay: `${delay}s` } : undefined}
-      >
-        {children}
-      </div>
-    );
-  }
-
-  return (
-    <motion.div
-      ref={setNode}
-      initial={directionVariants[direction]}
-      animate={
-        hasEntered || isInView ? visibleState : directionVariants[direction]
-      }
-      transition={{
-        duration: 0.7,
-        delay,
-        ease: [0.25, 0.1, 0.25, 1],
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+  return {
+    ref: skipEntry ? ref : setNode,
+    pending: holdingStart,
+    initial: skipEntry ? !retracted : entrySource === 'initial',
+  };
 }
 
-interface ScaleOnHoverProps {
-  children: ReactNode;
-  className?: string;
-  scale?: number;
+type RevealGroupProps = ComponentPropsWithoutRef<'div'> & Pick<AnimatedSectionProps, 'margin' | 'amount'>;
+
+/** 共用一次视口观察，由组内元素编排动画，容器本身不位移。 */
+export function RevealGroup({ margin, amount, ...props }: RevealGroupProps) {
+  const { ref, pending, initial } = useSectionEntry({ margin, amount });
+  return <div {...props} ref={ref} data-reveal={pending ? 'pending' : initial ? 'initial' : 'scroll'} />;
 }
 
-export function ScaleOnHover({
+export function AnimatedSection({
   children,
   className = '',
-  scale = 1.02,
-}: ScaleOnHoverProps) {
+  delay = 0,
+  margin,
+  amount,
+}: AnimatedSectionProps) {
+  const { ref, pending } = useSectionEntry({ margin, amount });
   return (
-    <motion.div
-      whileHover={{ scale }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ duration: 0.2 }}
-      className={className}
+    <div
+      ref={ref}
+      className={`${pending ? 'entry-pending-up' : 'enter-up'} ${className}`}
+      style={delay ? { animationDelay: `${delay}s` } : undefined}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

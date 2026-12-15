@@ -6,8 +6,8 @@
  * Vite 的 __vitePreload 顺手往 <head> 注入了一条 modulepreload —— 于是这条标签被一起
  * 拍进了快照，每次打开文章页浏览器都会以首屏优先级抢下整个块。
  *
- * 但线上根本用不到它：文章页首屏走预渲染 DOM 复用（src/lib/prerendered-article.ts），
- * 站内切换到别的文章也是直接复用那篇的预渲染 HTML（src/lib/article-html.ts）。
+ * 但线上根本用不到它：文章页首屏走预渲染 DOM 复用（src/article/prerendered-article.ts），
+ * 站内切换到别的文章也是直接复用那篇的预渲染 HTML（src/article/article-html.ts）。
  * 渲染栈只在开发环境和取不到预渲染 HTML 时的回退路径上才会加载。
  *
  * 注意只摘 modulepreload。同样被注入的 `<link rel="stylesheet">` 必须保留 ——

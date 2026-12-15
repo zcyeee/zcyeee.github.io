@@ -1,36 +1,10 @@
 /**
- * Two-layer blog post loader.
- *
- * ┌─────────────────────────────────────────────────────────────────────────┐
- * │  Layer 1 – 元数据（eager、同步、很小）                                   │
- * │  `*.md?frontmatter` 由构建期插件处理，只返回 YAML 头部解析后的对象，       │
- * │  正文不进主包。每篇大约几百字节，列表页/归档页/导航栏标题都能同步取用。     │
- * │                                                                          │
- * │  Layer 2 – 正文（lazy、按篇一个 chunk）                                  │
- * │  非 eager 的 `?raw` glob 让 Vite 给每个 .md 单独出块，点开哪篇下载哪篇，   │
- * │  下载过的存进 _contentCache，之后同步命中。                               │
- * └─────────────────────────────────────────────────────────────────────────┘
- *
- * 分成两层的原因：eager 引入 `?raw` 会把 23 篇文章的全文钉进主包（实测 493 KB
- * 原始体积 / 171 KB gzip），首页一个字都用不上却要全部下载并解析 —— 中端手机上
- * 这部分解析开销正好砸在入场动画窗口里，既拖慢可交互时间，又把动效吃掉。
- *
- * TO ADD A NEW POST:
- *   1. Create `src/content/posts/<your-slug>.md`
- *   2. Add a YAML frontmatter block at the top (see template below).
- *   3. Done — everything else is automatic.
- *
- * FRONTMATTER TEMPLATE:
- * ---
- * title: "Your Post Title"
- * date: "2026-01-01"
- * readTime: "10 分钟"        # 省略则由构建期按字数估算
- * tags: ["Tag1", "Tag2"]
- * category: "工程知识"
- * excerpt: "A one-sentence summary shown in the post card."
- * ---
+ * 列表、归档和导航栏只需要同步元数据。正文按篇加载并缓存；
+ * 不要给 ?raw 加 eager，否则首页会下载全站 Markdown。
+ * 文件名就是 /blog/<slug> 的 slug，写作格式见根目录 README。
  */
 
+import { CATEGORIES } from '@/data/blog';
 import { parseFrontmatter, type PostFrontmatter } from './frontmatter';
 
 export interface PostMeta {
@@ -50,7 +24,7 @@ export interface PostMeta {
      * Sync — 正文已在本地时直接返回，否则返回 null。
      *
      * 只用于 Markdown 渲染路径：开发环境、react-snap 预渲染，以及线上取不到预渲染 HTML 时的回退。
-     * 线上站内切换文章走的是 lib/article-html，不经过这里。
+     * 线上站内切换文章走的是 article/article-html，不经过这里。
      */
     getContentSync: () => string | null;
 }
@@ -171,13 +145,17 @@ export function buildArchiveData() {
         }));
 }
 
-/** Count posts per category, sorted by count desc */
-export function buildCategoryStats() {
-    const counts: Record<string, number> = {};
-    for (const post of _allPosts) {
-        counts[post.category] = (counts[post.category] ?? 0) + 1;
+/** Keep configured categories visible even before their first post. */
+export function countByCategory(posts: PostMeta[]) {
+    const counts = new Map(CATEGORIES.map(name => [name, 0]));
+    for (const post of posts) {
+        counts.set(post.category, (counts.get(post.category) ?? 0) + 1);
     }
-    return Object.entries(counts)
+    return counts;
+}
+
+export function buildCategoryStats() {
+    return Array.from(countByCategory(sortedPosts))
         .map(([name, count]) => ({ name, count }))
         .sort((a, b) => b.count - a.count);
 }

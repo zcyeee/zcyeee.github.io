@@ -1,0 +1,77 @@
+.site-nav {
+  --nav-lift: 0;
+  --nav-surface: var(--background);
+  --nav-shadow: var(--foreground);
+  --nav-depth: calc(.035 + .095 * var(--nav-lift));
+  background-color: hsl(var(--nav-surface) / calc(.62 + .30 * var(--nav-lift)));
+  border-color: hsl(var(--border) / calc(.52 + .24 * var(--nav-lift)));
+  box-shadow:
+    0 1px 3px hsl(var(--nav-shadow) / calc(var(--nav-depth) * .4)),
+    0 8px 24px -6px hsl(var(--nav-shadow) / var(--nav-depth));
+}
+
+.dark .site-nav {
+  --nav-surface: var(--card);
+  --nav-shadow: 0 0% 0%;
+  --nav-depth: calc(.12 + .22 * var(--nav-lift));
+}
+
+/* 保持 36px 的视觉高度，链接和主题按钮的实际热区为 44px。 */
+.nav-indicator {
+  position: absolute;
+  inset: .25rem auto .25rem 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .nav-items a:hover, .theme-toggle:hover { color: hsl(var(--primary)); }
+
+  .nav-items a:not([aria-current])::after {
+    content: "";
+    position: absolute;
+    bottom: .625rem;
+    width: 1.35em;
+    height: 1px;
+    background: currentColor;
+    opacity: .8;
+    transform: scaleX(0);
+  }
+
+  .nav-items a:not([aria-current]):hover::after { transform: scaleX(1); }
+}
+
+@keyframes nav-stretch {
+  35% { transform: scaleX(1.075); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-items a::after {
+    transition: transform 200ms var(--ease-travel);
+  }
+
+  .nav-indicator {
+    transition: transform var(--nav-duration) var(--ease-travel);
+  }
+
+  .nav-indicator > span {
+    animation: nav-stretch var(--nav-duration) var(--ease-enter);
+  }
+
+  .nav-layer {
+    transition: transform 320ms var(--ease-travel), opacity 240ms var(--ease-enter);
+  }
+
+  .theme-toggle > span {
+    transition: transform 220ms var(--ease-travel);
+  }
+
+  .theme-icon {
+    transition: transform 400ms var(--ease-travel), opacity 220ms ease-out;
+  }
+
+  @media (hover: hover) {
+    .theme-toggle:hover > span { transform: rotate(12deg); }
+  }
+
+  .theme-toggle:active > span { transform: scale(.92); }
+}

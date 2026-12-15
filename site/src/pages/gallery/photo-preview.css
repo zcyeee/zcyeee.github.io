@@ -1,0 +1,27 @@
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="dialog-overlay"][data-state="open"]:has(+ .photo-preview) {
+    animation-duration: 500ms;
+  }
+
+  [data-slot="dialog-overlay"][data-state="closed"]:has(+ .photo-preview) {
+    animation-duration: 450ms;
+  }
+
+  [data-slot="dialog-content"].photo-preview[data-state="open"] {
+    animation: open-photo 600ms var(--ease-travel) backwards;
+  }
+
+  [data-slot="dialog-content"].photo-preview[data-state="closed"] {
+    animation: close-photo 450ms cubic-bezier(.4, 0, .3, 1) forwards;
+  }
+}
+
+@keyframes open-photo {
+  from { transform: translate(-50%, -50%) translate(var(--photo-x), var(--photo-y)) scale(var(--photo-scale)); }
+  to { transform: translate(-50%, -50%); }
+}
+
+@keyframes close-photo {
+  from { transform: translate(-50%, -50%); }
+  to { transform: translate(-50%, -50%) translate(var(--photo-x), var(--photo-y)) scale(var(--photo-scale)); }
+}

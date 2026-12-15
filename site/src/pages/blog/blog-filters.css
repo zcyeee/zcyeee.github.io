@@ -1,0 +1,84 @@
+.category-menu {
+  max-height: var(--radix-select-content-available-height);
+  transform-origin: var(--radix-select-content-transform-origin);
+  --category-padding: 4px;
+  --offset-y: -6px;
+}
+
+@media (min-width: 640px) {
+  .category-menu { --category-padding: 6px; }
+}
+
+.category-menu[data-side="top"] {
+  --offset-y: 6px;
+}
+
+.category-trigger[data-state="open"] svg {
+  transform: rotate(180deg);
+}
+
+.category-hover {
+  position: absolute;
+  inset: 0 var(--category-padding) auto;
+  border-radius: 10px;
+  background: hsl(var(--primary) / .055);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(var(--category-y, var(--category-padding)));
+}
+
+[data-radix-select-viewport]:focus-within .category-hover {
+  opacity: 1;
+}
+
+.blog-search {
+  border-bottom: 1px solid hsl(var(--border) / .8);
+  scroll-margin-top: 6rem;
+}
+
+.blog-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.blog-search::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: hsl(var(--primary));
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.blog-search:focus-within::after { transform: scaleX(1); }
+.blog-search:focus-within > svg { color: hsl(var(--primary)); }
+.blog-search:focus-within kbd { opacity: 0; }
+
+@keyframes menu-open {
+  from { opacity: 0; transform: translateY(var(--offset-y)) scale(.97); }
+}
+@keyframes menu-close {
+  to { opacity: 0; transform: translateY(var(--offset-y)) scale(.97); }
+}
+@keyframes search-clear {
+  from { opacity: 0; transform: scale(.85); }
+}
+@keyframes post-insert {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .post-insert { animation: post-insert 320ms var(--ease-travel); }
+  .category-menu[data-state="open"] { animation: menu-open 220ms var(--ease-travel); }
+  .category-menu[data-state="closed"] { animation: menu-close 150ms ease-in; }
+  .category-hover { transition: transform 160ms var(--ease-travel), opacity 120ms; }
+  .category-trigger svg { transition: transform 220ms var(--ease-travel); }
+  .blog-search { transition: width 250ms var(--ease-travel); }
+  .blog-search::after { transition: transform 250ms var(--ease-travel); }
+  .blog-search kbd, .blog-search > svg { transition: opacity 160ms, color 160ms; }
+  .blog-search button { animation: search-clear 160ms ease-out; }
+}
+
+@media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
+  .blog-search { animation: post-insert 200ms var(--ease-travel); }
+}

@@ -8,27 +8,28 @@ export function prepareForExport({ barHeight }) {
     const style = document.createElement('style');
     style.textContent = `
         *, *::before, *::after { animation: none !important; transition: none !important; }
-        main div[style*="opacity"] { opacity: 1 !important; }
-        main div[style*="translate"], main div[style*="matrix"] { transform: none !important; }
+        [data-share-hide] { display: none !important; }
+        [data-article-header] { padding-bottom: 0 !important; }
+        [data-article-body] { padding-top: 12px !important; }
         main { padding-top: 10px !important; }
-        .prose pre { white-space: pre-wrap !important; word-break: break-word !important; overflow-x: visible !important; padding: 12px 10px !important; }
-        .prose pre code { white-space: pre-wrap !important; word-break: break-word !important; }
-        .prose div[style*="overflow-x"] { overflow: visible !important; margin-left: -16px !important; margin-right: -16px !important; }
-        .prose div[style*="overflow-x"] > svg { min-width: 0 !important; width: 100% !important; height: auto !important; }
-        .prose .overflow-x-auto { overflow: visible !important; }
-        .prose .katex-display { overflow: visible !important; }
-        .prose table { table-layout: auto; width: 100% !important; font-size: 12.5px !important; }
-        .prose th, .prose td { padding: 6px 8px !important; overflow-wrap: break-word !important; }
-        .prose table[data-share-tight] { table-layout: fixed; }
-        .prose table[data-share-tight] :is(th, td) { overflow-wrap: anywhere !important; }
+        [data-markdown-root] pre { white-space: pre-wrap !important; word-break: break-word !important; overflow-x: visible !important; padding: 12px 10px !important; }
+        [data-markdown-root] pre code { white-space: pre-wrap !important; word-break: break-word !important; }
+        [data-markdown-root] div[style*="overflow-x"] { overflow: visible !important; margin-left: -16px !important; margin-right: -16px !important; }
+        [data-markdown-root] div[style*="overflow-x"] > svg { min-width: 0 !important; width: 100% !important; height: auto !important; }
+        [data-markdown-root] :is(.overflow-x-auto, .katex-display) { overflow: visible !important; }
+        [data-markdown-root] table { table-layout: auto; width: 100% !important; font-size: 12.5px !important; }
+        [data-markdown-root] :is(th, td) { min-width: 0 !important; padding: 6px 8px !important; overflow-wrap: break-word !important; }
+        [data-markdown-root] table[data-share-tight] { table-layout: fixed; }
+        [data-markdown-root] table[data-share-tight] :is(th, td) { overflow-wrap: anywhere !important; }
         #__share_spacer { height: 400px; }
     `;
     document.head.appendChild(style);
+    const prose = document.querySelector('[data-markdown-root]');
 
     // A display formula wider than the export viewport would be clipped at the
     // edge. KaTeX sizes everything in em, so shrinking the font makes it fit
     // while keeping the measured block height correct.
-    document.querySelectorAll('.prose .katex-display').forEach((display) => {
+    prose.querySelectorAll('.katex-display').forEach((display) => {
         const html = display.querySelector('.katex-html');
         const contentWidth = html ? html.getBoundingClientRect().width : display.scrollWidth;
         const available = display.clientWidth;
@@ -43,7 +44,7 @@ export function prepareForExport({ barHeight }) {
     // that break words anywhere, unless a formula would overflow its cell there;
     // only then is the table shrunk further. Cell padding does not scale, hence
     // several passes.
-    document.querySelectorAll('.prose table').forEach((table) => {
+    prose.querySelectorAll('table').forEach((table) => {
         const available = table.parentElement.clientWidth;
         const cells = [...table.querySelectorAll('th, td')];
         const fitRatio = () => Math.min(
@@ -70,28 +71,11 @@ export function prepareForExport({ barHeight }) {
         shrinkToFit(0);
     });
 
-    const hide = (el) => { if (el) el.style.display = 'none'; };
-    hide(document.querySelector('header.fixed'));
-    hide(document.querySelector('body > div > footer'));
-
-    const title = document.querySelector('main h1');
-    // The line above the title reads "category · date · reading time"; keep only the category.
-    [...(title.previousElementSibling?.children ?? [])].slice(1).forEach(hide);
-
-    // Pull the article card up towards the title, which ends the header.
-    const header = title.closest('section');
-    header.style.paddingBottom = '0';
-    if (header.nextElementSibling) header.nextElementSibling.style.paddingTop = '12px';
-
-    const buttons = [...document.querySelectorAll('main button')];
-    const shareButton = buttons.find((b) => b.textContent.includes('分享'));
-    hide(shareButton?.closest('.mt-8')?.parentElement ?? shareButton?.closest('.mt-8'));
-
     // Drop the reference list together with the rule that introduces it.
     // Skipped blocks are tagged so the measuring code leaves them out as well.
     const skip = (el) => { el.dataset.shareSkip = ''; el.style.display = 'none'; };
     const level = (el) => Number(/^H([1-6])$/.exec(el.tagName)?.[1] ?? 0);
-    const proseBlocks = [...document.querySelector('.prose').children];
+    const proseBlocks = [...prose.children];
     proseBlocks
         .filter((el) => level(el) && /^(参考资料|参考文献|references?)$/i.test(el.textContent.trim()))
         .forEach((heading) => {
@@ -122,12 +106,12 @@ export function prepareForExport({ barHeight }) {
     spacer.id = '__share_spacer';
     document.body.appendChild(spacer);
 
-    return title.textContent.trim();
+    return document.querySelector('main h1').textContent.trim();
 }
 
 /** Reports the document-space position and role of every top-level article block. */
 export function measureBlocks() {
-    const prose = document.querySelector('.prose');
+    const prose = document.querySelector('[data-markdown-root]');
     const offsets = (el) => {
         const rect = el.getBoundingClientRect();
         return { top: rect.top + window.scrollY, bottom: rect.bottom + window.scrollY };
@@ -148,13 +132,12 @@ export function measureBlocks() {
         };
     });
 
-    const card = prose.parentElement.parentElement;
-    return { blocks, cardBottom: offsets(card).bottom };
+    return { blocks, articleBottom: offsets(prose.closest('article')).bottom };
 }
 
 /** Widens the gap at every seam so neither side of a cut looks cramped. */
 export function applyCutGaps({ indices, gap }) {
-    const children = [...document.querySelector('.prose').querySelectorAll(':scope > :not([data-share-skip])')];
+    const children = [...document.querySelectorAll('[data-markdown-root] > :not([data-share-skip])')];
     indices.forEach((i) => {
         const next = children[i + 1];
         if (next) next.style.marginTop = `${gap}px`;

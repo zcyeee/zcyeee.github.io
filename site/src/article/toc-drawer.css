@@ -1,0 +1,152 @@
+.toc-trigger, .toc-sheet-close {
+  @apply grid size-11 shrink-0 place-items-center rounded-full text-primary;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.toc-trigger:focus-visible, .toc-sheet :is(button, a):focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: -2px;
+}
+
+/* 阅读状态下，点击文章标题或右侧图标都能打开目录。 */
+.site-nav[data-reading] .toc-trigger::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.site-nav[data-reading] .toc-trigger:active::before { background: hsl(var(--primary) / .06); }
+
+.toc-backdrop {
+  @apply fixed inset-0 z-[60];
+  background: rgb(23 29 40 / .26);
+  opacity: var(--shade, 1);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.dark .toc-backdrop { background: rgb(0 0 0 / .5); }
+
+.toc-sheet {
+  @apply fixed inset-x-0 bottom-0 z-[60] mx-auto flex max-w-xl flex-col overflow-hidden bg-background outline-none dark:bg-card;
+  max-height: 75vh;
+  max-height: min(75dvh, 44rem);
+  border-radius: 26px 26px 0 0;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 32px rgb(23 29 40 / .09);
+  transform: translateY(var(--pull, 0px));
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 把手周围和标题均可抓取，右侧按钮保留独立的 44px 热区。 */
+.toc-sheet-head {
+  @apply relative flex shrink-0 select-none items-center gap-2 pl-6 pr-3;
+  padding-block: 17px 7px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.toc-sheet-head::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 4px;
+  border-radius: 4px;
+  background: hsl(var(--muted-foreground) / .32);
+}
+
+.toc-sheet[data-dragging] .toc-sheet-head { cursor: grabbing; }
+.toc-sheet[data-dragging] .toc-sheet-head::before { background: hsl(var(--primary) / .6); }
+
+.toc-sheet-head h2 {
+  @apply mr-auto text-[17px] font-semibold;
+  letter-spacing: .04em;
+}
+
+.toc-sheet-close svg {
+  @apply size-7 rounded-full bg-muted p-1.5 text-muted-foreground;
+}
+
+.toc-sheet nav {
+  @apply relative min-h-0 overflow-y-auto overscroll-contain;
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground) / .24) transparent;
+  scroll-padding: 22px;
+  --edge-mask: linear-gradient(transparent, black var(--fade-start, 0px), black calc(100% - var(--fade-end, 0px)), transparent);
+  -webkit-mask-image: var(--edge-mask);
+  mask-image: var(--edge-mask);
+}
+
+.toc-sheet nav > ol { padding: 4px 14px 10px; }
+
+.toc-sheet a {
+  @apply relative flex min-h-11 items-center rounded-xl px-3 py-2 text-[15px] font-semibold leading-[1.5];
+  overflow-wrap: anywhere;
+}
+
+.toc-sheet nav > ol > li + li { padding-top: 6px; }
+.toc-sheet li li a { @apply pl-8 text-sm font-normal text-muted-foreground; }
+
+/* 小节共用细竖线；当前位置的短标记与它共线。 */
+.toc-sheet li li a::before, .toc-sheet a[aria-current]::after {
+  content: '';
+  position: absolute;
+  left: 18px;
+  width: 1px;
+  inset-block: 0;
+  background: hsl(var(--border) / .75);
+}
+
+.toc-sheet a[data-section], .toc-sheet li a[aria-current] {
+  color: hsl(var(--primary));
+}
+
+.toc-sheet li a[aria-current] {
+  background: hsl(var(--primary) / .085);
+  font-weight: 600;
+}
+
+.toc-sheet a[aria-current]::after {
+  left: 0;
+  width: 3px;
+  inset-block: calc(50% - 10px);
+  border-radius: 3px;
+  background: currentColor;
+}
+
+.toc-sheet li li a[aria-current]::after { left: 17px; }
+.toc-sheet a:active, .toc-trigger:active { background: hsl(var(--primary) / .12); }
+
+@media (hover: hover) {
+  .toc-sheet a:not([aria-current]):hover, .toc-trigger:hover { background: hsl(var(--primary) / .06); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toc-trigger svg, .toc-sheet-close svg { transition: transform 160ms var(--ease-travel); }
+  .toc-trigger:active svg, .toc-sheet-close:active svg { transform: scale(.88); }
+  .toc-sheet nav > ol { animation: tocReveal 160ms ease-out; }
+  .toc-sheet a { transition: background-color 130ms, transform 130ms; }
+  .toc-sheet a:active { transform: scale(.986); transition-duration: 60ms; }
+
+  .toc-backdrop[data-state="open"] { animation: tocReveal 240ms ease-out; }
+  .toc-backdrop[data-state="closed"] { animation: tocFadeOut 200ms ease-in; }
+  .toc-backdrop:not([data-dragging]) { transition: opacity 260ms var(--ease-travel); }
+  .toc-sheet[data-state="open"]:not([data-grabbed]) { animation: tocSlide 330ms var(--ease-travel); }
+  .toc-sheet[data-state="closed"] { animation: tocSlideOut 200ms cubic-bezier(.42, 0, .9, .6); }
+  .toc-sheet:not([data-dragging]) { transition: transform 280ms var(--ease-travel); }
+}
+
+@keyframes tocSlide {
+  from { transform: translateY(100%); }
+}
+
+@keyframes tocSlideOut {
+  to { transform: translateY(100%); }
+}
+
+@keyframes tocFadeOut {
+  to { opacity: 0; }
+}

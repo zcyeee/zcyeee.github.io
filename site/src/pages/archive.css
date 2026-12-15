@@ -1,0 +1,98 @@
+.archive-month::before {
+  content: "";
+  grid-column: 1 / -1;
+  height: 1px;
+  margin-bottom: .5rem;
+  background: hsl(var(--border) / .6);
+  transform-origin: left;
+}
+
+.archive-month:has(a:is(:hover, :focus-visible)) h3,
+.archive-month a:is(:hover, :focus-visible) time {
+  color: hsl(var(--foreground) / .88);
+}
+
+@keyframes archive-rule {
+  from { transform: scaleX(0); }
+}
+
+@keyframes archive-fade {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .archive-month :is(h3, time) {
+    transition: color 180ms ease-out;
+  }
+
+  /* 阅读返回沿用整页淡入；只在首次浏览时展开时间线。 */
+  .archive:not(.listing-return) > header {
+    --motion-enter: 640ms;
+  }
+
+  .archive:not(.listing-return) .archive-categories h2 {
+    animation: archive-fade 460ms var(--ease-enter) 120ms backwards;
+  }
+
+  .archive:not(.listing-return) .archive-categories a {
+    --motion-offset: 4px;
+    animation: enterUp 460ms var(--ease-enter) calc(175ms + var(--reveal-index) * 46ms) backwards;
+  }
+
+  .archive:not(.listing-return) [data-reveal="pending"]:not(:focus-within) {
+    opacity: 0;
+  }
+
+  /* 第一篇约在 170ms 启动，后续条目在 300ms 内跟上，淡入过程相互重叠。 */
+  .archive [data-reveal="initial"] {
+    --pace: 1;
+  }
+
+  .archive [data-reveal="initial"],
+  .archive [data-reveal="initial"] :is(h2 > span, li) {
+    --entry-delay: min(470ms, calc(30ms + 520ms * var(--intro-phase)));
+  }
+
+  /* 滚动时每组独立起播，只保留月内的短错峰。 */
+  .archive [data-reveal="scroll"] {
+    --pace: .78;
+    --entry-delay: 0ms;
+  }
+
+  .archive [data-reveal="scroll"] h2 > span:last-child {
+    --entry-delay: 40ms;
+  }
+
+  .archive [data-reveal="scroll"] li {
+    --entry-delay: min(160ms, calc((var(--reveal-index) + 1) * 40ms));
+  }
+
+  .archive:not(.listing-return) .archive-year:not([data-reveal="pending"]) h2 > span:first-child {
+    --motion-offset: 8px;
+    animation: enterUp calc(650ms * var(--pace)) var(--ease-enter) var(--entry-delay) backwards;
+  }
+
+  .archive:not(.listing-return) .archive-year:not([data-reveal="pending"]) h2 > span:last-child {
+    animation: archive-fade calc(500ms * var(--pace)) var(--ease-enter) var(--entry-delay) backwards;
+  }
+
+  .archive:not(.listing-return) .archive-month:not([data-reveal="pending"])::before {
+    /* 后面的分隔线也在首屏内容就绪时收尾。 */
+    --rule-duration: min(750ms * var(--pace), 1040ms - var(--entry-delay));
+    animation: archive-rule var(--rule-duration) var(--ease-travel) var(--entry-delay) backwards;
+  }
+
+  .archive:not(.listing-return) .archive-month:not([data-reveal="pending"]) h3 {
+    animation: archive-fade calc(520ms * var(--pace)) var(--ease-enter) var(--entry-delay) backwards;
+  }
+
+  .archive:not(.listing-return) .archive-month[data-reveal="initial"] li {
+    --motion-offset: 5px;
+    animation: enterUp 650ms cubic-bezier(.33, .12, .5, 1) var(--entry-delay) backwards;
+  }
+
+  .archive:not(.listing-return) .archive-month[data-reveal="scroll"] li {
+    --motion-offset: 6px;
+    animation: enterUp calc(560ms * var(--pace)) var(--ease-enter) var(--entry-delay) backwards;
+  }
+}

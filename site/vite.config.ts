@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 import { inspectAttr } from 'kimi-plugin-inspect-react'
 import { markdownFrontmatter } from './plugins/markdown-frontmatter'
+import { siteSeo } from './plugins/seo'
 
 // https://vite.dev/config/
 export default defineConfig(({ command }) => ({
@@ -13,6 +14,7 @@ export default defineConfig(({ command }) => ({
     // 也把源码路径和行号暴露在公开 HTML 里。
     ...(command === 'serve' ? [inspectAttr()] : []),
     markdownFrontmatter(),
+    siteSeo(),
     react(),
   ],
   build: {

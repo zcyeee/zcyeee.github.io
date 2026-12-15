@@ -1,8 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
-import './index.css'
+import './styles/base.css'
+import './styles/transitions.css'
+import './styles/entry.css'
 import App from './App.tsx'
-import { capturePrerenderedArticle } from '@/lib/prerendered-article'
+import { capturePrerenderedArticle } from '@/article/prerendered-article'
 import { isReactSnapPrerender } from '@/lib/prerender'
 
 if (!Object.hasOwn) {

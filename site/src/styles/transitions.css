@@ -1,0 +1,152 @@
+.listing-return :is(.enter-up, .enter-up-sm, .entry-pending-up, .profile-name) {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+/* A captured root stops hit testing on the real navigation. Capture only main,
+   with different names so a tall archive never stretches into a short profile. */
+html:not(.theme-reveal) {
+  view-transition-name: none;
+}
+
+html:not(.theme-reveal)::view-transition {
+  pointer-events: none;
+  /* A scrolled page must not paint over the fixed navigation in the top layer. */
+  mask-image: linear-gradient(transparent 66px, black 90px);
+}
+
+html:not(.theme-reveal)::view-transition-group(*) {
+  animation-duration: 0s;
+}
+
+html:not(.theme-reveal)::view-transition-new(*) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.theme-reveal) main {
+    view-transition-name: var(--page-view);
+  }
+
+  html:not(.theme-reveal)::view-transition-old(*) {
+    mix-blend-mode: normal;
+    animation: page-exit 340ms ease-in-out both;
+  }
+
+  .profile-name, .profile-avatar {
+    animation: enterUpSm 420ms var(--ease-enter) backwards;
+  }
+
+  /* 中英文名分别捕获、同步移动。 */
+  .profile-travel .profile-name { view-transition-name: profile-name; animation-duration: 0s; }
+  .profile-travel .profile-name[lang="en"] { view-transition-name: profile-name-en; }
+
+  .return-title { view-transition-name: return-title; }
+  .travel-category { view-transition-name: travel-category; }
+
+  /* 返回时只让列表底层淡入，标题单独从正文位置缩回，避免继承列表位移。 */
+  html:not(.theme-reveal) main:has(> .title-return .return-title) {
+    view-transition-name: returning-list;
+  }
+
+  html:not(.theme-reveal)::view-transition-new(returning-list) {
+    animation: listing-reveal 440ms var(--ease-enter) both;
+  }
+
+  html:not(.theme-reveal)::view-transition-group(return-title),
+  html:not(.theme-reveal)::view-transition-group(travel-category) {
+    animation-duration: 440ms;
+    animation-timing-function: var(--ease-travel);
+  }
+
+  html:not(.theme-reveal)::view-transition-group(profile-name),
+  html:not(.theme-reveal)::view-transition-group(profile-name-en) {
+    animation-duration: 480ms;
+    animation-timing-function: var(--ease-travel);
+  }
+
+  /* 共享元素只移动新快照，旧文字如果再随页面淡出会出现重影。 */
+  html:not(.theme-reveal):has(main[data-article])::view-transition-old(*),
+  html:not(.theme-reveal):has(.title-return)::view-transition-old(return-title),
+  html:not(.theme-reveal):has(.category-trigger .travel-category)::view-transition-old(travel-category),
+  html:not(.theme-reveal):has(.profile-travel)::view-transition-old(profile-name),
+  html:not(.theme-reveal):has(.profile-travel)::view-transition-old(profile-name-en) {
+    animation: none;
+    opacity: 0;
+  }
+
+  /* 只在返回原列表时错开两层文字的可读时段。切换到其他栏目仍走默认过渡。 */
+  html:not(.theme-reveal):has(main > .listing-return)::view-transition-old(article) {
+    animation: page-exit 250ms ease-out both;
+  }
+
+  .listing-return:not(.title-return) {
+    animation: listing-reveal 640ms cubic-bezier(.52, 0, .22, 1);
+  }
+
+  .reading-arrow {
+    transform: translateX(-5px);
+    transition: transform 220ms var(--ease-travel), opacity 200ms;
+  }
+
+  .enter-up .end-sail svg {
+    transform-origin: 50% 85%;
+    animation: sail-in 2.4s ease-in-out backwards;
+  }
+
+  .enter-up .end-sail::after {
+    content: '';
+    position: absolute;
+    bottom: .5rem;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+    animation: sail-ripple 1.3s ease-out 1.5s both;
+  }
+}
+
+@keyframes sail-in {
+  from { opacity: 0; transform: translateX(-32px) rotate(-5deg); }
+  32% { opacity: 1; }
+  65% { transform: translate(-2px, -2px) rotate(4deg); }
+  82% { transform: translateY(1px) rotate(-2deg); }
+}
+
+@keyframes sail-ripple {
+  from { opacity: 0; transform: scaleX(.25); }
+  30% { opacity: .45; }
+  to { opacity: 0; transform: translateY(3px); }
+}
+
+@keyframes page-exit {
+  to { opacity: 0; transform: translateY(-12px); }
+}
+
+@keyframes listing-reveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 目标主题的颜色立即就位；圆心的日月图标在新视图中继续旋转。 */
+html.theme-reveal :not(.theme-icon),
+html.theme-reveal *::before,
+html.theme-reveal *::after {
+  transition: none !important;
+}
+
+html.theme-reveal::view-transition-old(root),
+html.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-reveal::view-transition-new(root) {
+  animation: reveal-theme 750ms var(--ease-travel) both;
+}
+
+@keyframes reveal-theme {
+  from { clip-path: circle(0 at var(--theme-origin)); }
+  to { clip-path: circle(var(--theme-radius) at var(--theme-origin)); }
+}

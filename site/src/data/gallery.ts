@@ -5,6 +5,8 @@ export interface Photo {
     location: string;
     date: string;
     category: string;
+    /** Optional shooting data from the original photo, before image optimization. */
+    exif?: { camera: string; focalLengthMm?: number; aperture?: number };
     /** The photo's own pixel size. The grid derives its tile shape from it, so a wrong
      *  value here makes a thumbnail disagree with the full-size preview. */
     width: number;
@@ -94,4 +96,4 @@ export const photos: Photo[] = [
     },
 ];
 
-export const categories = ['全部', '风光', '城市', '人像'];
+export const categories = ['全部', ...new Set(photos.map(photo => photo.category))];

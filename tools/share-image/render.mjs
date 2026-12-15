@@ -53,7 +53,7 @@ const HELP = `
 示例:
   node render.mjs cc-memory
   node render.mjs rl-foundations --height 700
-  node render.mjs lora --width 560 --scale 2.5 --theme dark
+  node render.mjs mixed-rl --width 560 --scale 2.5 --theme dark
 `.trim();
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -130,7 +130,7 @@ async function renderPost(options) {
         }, theme);
 
         await page.goto(`${site.origin}/blog/${slug}`, { waitUntil: 'networkidle0', timeout: 60000 });
-        await page.waitForSelector('.prose h2', { timeout: 30000 });
+        await page.waitForSelector('[data-markdown-root] > *', { timeout: 30000 });
 
         // Scroll once so every AnimatedSection has entered the viewport, then
         // let webfonts settle — both change the geometry we are about to measure.
@@ -151,7 +151,7 @@ async function renderPost(options) {
         const initial = await page.evaluate(measureBlocks);
         const { target, cutIndices } = planPages(initial.blocks, {
             startY: 0,
-            endY: initial.cardBottom + 20,
+            endY: initial.articleBottom + 20,
             pageHeight: options.height,
             maxHeight: options.maxHeight,
             balance: options.balance,
@@ -165,10 +165,10 @@ async function renderPost(options) {
         const boundaries = [
             0,
             ...cutIndices.map((i) => (final.blocks[i].bottom + final.blocks[i + 1].top) / 2),
-            final.cardBottom + 20,
+            final.articleBottom + 20,
         ];
         const count = boundaries.length - 1;
-        console.log(`《${title}》正文 ${Math.round(initial.cardBottom)}px，目标 ${Math.round(target)}px/张，共 ${count} 张`);
+        console.log(`《${title}》正文 ${Math.round(initial.articleBottom)}px，目标 ${Math.round(target)}px/张，共 ${count} 张`);
 
         const pages = [];
         for (let index = 0; index < count; index += 1) {

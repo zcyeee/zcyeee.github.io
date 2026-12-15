@@ -1,0 +1,94 @@
+.sailscape, .sail-flag {
+  --sun: #db835d;
+}
+
+.sailscape {
+  color: #45688d;
+  pointer-events: none;
+  position: absolute;
+  right: -2%;
+  top: 46%;
+  transform: translateY(-50%);
+  width: 58%;
+  max-width: 540px;
+}
+
+.dark .sailscape, .dark .sail-flag {
+  --sun: #f3d7a1;
+}
+
+.dark .sailscape { color: #96b6d8; }
+.sailscape .night { display: none; }
+.dark .sailscape .night { display: inline; }
+.dark .sailscape .sun { opacity: .09; }
+
+@media (max-width: 639px) {
+  /* 右栏占满文字以外的空间，按高度取景，让船和倒影落在联系方式旁。 */
+  .blog-masthead .sailscape {
+    position: static;
+    transform: none;
+    flex: 1;
+    min-width: 0;
+    max-width: 22rem;
+    height: min(42vw, 9.5rem);
+    margin-inline: auto -1rem;
+    mask-image: linear-gradient(to right, transparent, black 18%, black 82%, transparent);
+  }
+}
+
+.lost-at-sea .sailscape {
+  position: static;
+  transform: none;
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sailscape .far-shore { animation: shore-fade 600ms ease-out backwards; }
+  .sailscape .near-shore { animation: shore-fade 680ms ease-out 80ms backwards; }
+  .sailscape .sunrise { animation: sun-rise 760ms var(--ease-enter) 120ms backwards; }
+  .sailscape .waterlines {
+    /* 水面与远山同时淡入，只在倒影两侧轻微舒展。 */
+    transform-origin: 316px 0;
+    animation: lake-spread 1.2s ease-out backwards;
+  }
+  .sailscape .sail { animation: setSail 1s cubic-bezier(.2,.65,.35,1) 200ms backwards; }
+
+  .sailscape .boat { animation: boat-bob 6s ease-in-out infinite; }
+  .sailscape .glint { animation: lake-glint 8s ease-in-out infinite; }
+  .sailscape .gull { animation: gull-glide 16s ease-in-out infinite; }
+
+  html.entry-hold .sailscape * { animation-play-state: paused; }
+  .listing-return .sailscape :is(.far-shore, .near-shore, .sunrise, .waterlines, .sail) {
+    animation: none;
+  }
+}
+
+@keyframes shore-fade {
+  from { opacity: 0; }
+}
+
+@keyframes sun-rise {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+@keyframes lake-spread {
+  from { opacity: 0; transform: scaleX(.92); }
+}
+
+@keyframes setSail {
+  from { opacity: 0; transform: translateX(-15px); }
+  35% { opacity: 1; }
+}
+
+@keyframes boat-bob {
+  50% { transform: translateY(-1.4px); }
+}
+
+@keyframes lake-glint {
+  50% { opacity: .34; }
+}
+
+@keyframes gull-glide {
+  0%, 72%, 100% { transform: none; }
+  86% { transform: translate(3px, -2px); }
+}

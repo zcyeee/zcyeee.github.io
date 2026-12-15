@@ -1,0 +1,315 @@
+/* KaTeX 默认给 .katex 设了 1.21em 字号与 1.2 行高，行内公式的 inline-block 盒子
+   会把所在行（尤其是标题和列表项）撑高 1~2px */
+:not(.katex-display) > .katex {
+  line-height: 1;
+}
+
+/* KaTeX 按拉丁字形度量排布盒模型，CJK 回退字符（如 \underbrace 下的汉字）
+   及高耸的上下标常略微溢出盒边缘；设置 overflow-x: auto 时纵轴不能为 visible，
+   留出纵向 padding 可避免被 overflow-y: hidden 裁切 */
+.prose .katex-display {
+  max-width: 100%;
+  margin: 0.5em 0;
+  padding: 0.5em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose .katex-display > .katex {
+  display: inline-block;
+  min-width: max-content;
+}
+
+/* Inline diagram SVGs. `display: block` is required because SVG defaults to
+   inline, and auto margins don't center inline boxes. When the diagram's own
+   min-width exceeds the container, both auto margins resolve to 0, so the left
+   edge stays reachable inside a horizontally scrolling wrapper. */
+.prose svg[role="img"] {
+  display: block;
+  margin-inline: auto;
+}
+
+/* 避免相邻外边距折叠时，段落或列表的上间距盖过标题的下间距。 */
+[data-markdown-root] > :is(h2, h3, h4, h5, h6):first-child,
+[data-markdown-root] > :is(h2, h3, h4, h5, h6) + * {
+  margin-top: 0;
+}
+
+/* 文末间距由正文容器统一提供，避免末段或参考列表再叠加一层留白。 */
+[data-markdown-root] > :last-child {
+  margin-bottom: 0;
+}
+
+[data-markdown-root] > :is(h2, h3, h4, h5, h6) + :is(h2, h3, h4, h5, h6) {
+  margin-top: 0.75rem;
+}
+
+/* 章节分割线上下留白由 16 + 32 调为 20 + 28，分割线下方取标题的上边距。 */
+@screen sm {
+  [data-markdown-root] > hr:has(+ .chapter-heading) {
+    margin-top: 1.25rem;
+  }
+
+  [data-markdown-root] > hr + .chapter-heading {
+    margin-top: 1.75rem;
+  }
+}
+
+/* 从目录跳到某一节时，标题停在固定导航栏下方，而不是被它盖住 */
+[data-markdown-root] > :is(h2, h3, h4, h5, h6)[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+/* 只弱化资料条目，正文中的列表和链接保持原有样式。 */
+.prose .reference-list {
+  @apply text-sm text-muted-foreground;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.prose ol.reference-list {
+  padding-left: 1.5rem;
+}
+
+.prose .reference-list > li {
+  line-height: 1.65;
+}
+
+.prose .reference-list a {
+  text-decoration: none;
+}
+
+.prose .reference-list a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+
+/* Code block styles */
+pre {
+  @apply rounded-lg border border-border/60 p-4 shadow-sm overflow-x-auto text-xs sm:text-sm;
+}
+
+code {
+  @apply font-mono text-xs sm:text-sm;
+}
+
+:not(pre) > code {
+  @apply bg-muted px-1.5 py-0.5 rounded text-sm text-primary;
+}
+
+/* Let the wrapper decide the code block background. */
+pre code.hljs {
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+/* Dark code blocks stay dark regardless of the page theme, so the theme-based
+   ::selection (near-black text in light mode) becomes unreadable on them.
+   Force a high-contrast, light selection scoped to these blocks. */
+pre[data-block-style="code"] ::selection {
+  background-color: hsl(217 91% 60% / 0.45);
+  color: #f8fafc;
+}
+
+pre[data-block-style="code"] ::-moz-selection {
+  background-color: hsl(217 91% 60% / 0.45);
+  color: #f8fafc;
+}
+
+/* Text/plaintext fences are used as display blocks, not syntax-highlighted code. */
+pre[data-block-style="display"] code.hljs {
+  color: inherit !important;
+}
+
+/* 文章目录要等挂载后量完标题才出现（见 ArticleToc），淡入，不要突然冒出来 */
+.toc-reveal {
+  animation: tocReveal 300ms ease-out both;
+}
+@keyframes tocReveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 阅读时两端向后弯，移入后展平，只留一小段渐隐提示还有内容。 */
+@property --toc-bend {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+.toc-wheel {
+  --toc-bend: 1;
+  --fade: calc(.12 + .88 * var(--toc-bend));
+  --top: calc(var(--toc-fade-top, 0px) * var(--fade));
+  --bottom: calc(100% - var(--toc-fade-bottom, 0px) * var(--fade));
+  -webkit-mask-image: linear-gradient(transparent, #000 var(--top), #000 var(--bottom), transparent);
+  mask-image: linear-gradient(transparent, #000 var(--top), #000 var(--bottom), transparent);
+  scrollbar-width: none;
+  scroll-padding-block: 28px;
+  overflow-anchor: none;
+}
+
+.toc-wheel::-webkit-scrollbar { display: none; }
+.toc-wheel[data-browsing] { --toc-bend: 0; }
+
+@media (hover: hover) {
+  .toc-links:not([data-scrolling] *) a:not([aria-current]):hover { color: hsl(var(--foreground)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toc-wheel { transition: --toc-bend 320ms var(--ease-travel); }
+  .toc-wheel[data-browsing] { transition-duration: 220ms; }
+  /* 滑动时两端略微卷起，停稳后再展平，行高和点击位置始终不变。 */
+  .toc-wheel[data-browsing][data-scrolling] {
+    --toc-bend: .24;
+    transition-duration: 120ms;
+  }
+
+  .toc-wheel a > span {
+    --depth: calc(var(--toc-depth, 0) * var(--toc-bend));
+    transform-origin: left;
+    transform: translateX(calc(10px * var(--depth))) scale(calc(1 - .1 * var(--depth)));
+  }
+
+  .toc-links a { transition: color 130ms ease-out; }
+  .toc-links a > span { transition: translate 180ms var(--ease-travel); }
+
+  @media (hover: hover) {
+    .toc-links a[data-preview] > span,
+    .toc-links:not([data-scrolling] *) a:hover > span { translate: 3px 0; }
+    .toc-links a:active > span { translate: 1px 0; }
+  }
+}
+
+/* 横线只占用正文左边的留白。面板紧贴按钮，指针移过去时不会穿过空隙。 */
+.toc-rail {
+  --toc-h: min(70vh, 44rem, 100vh - 6rem);
+  left: clamp(4px, 25% - 250px, 28px);
+}
+
+.toc-rail > .toc-reveal {
+  top: calc(50vh + 2rem - var(--toc-h) / 2);
+}
+
+/* 高度和命中区域不动。以指针为峰值，在上下各约三条刻度内平滑衰减到原长。 */
+.toc-marks span {
+  --length: 10;
+  --alpha: .32;
+  --distance: calc((var(--toc-index) - var(--toc-pointer, -4)) / 3.2);
+  --falloff: max(0, 1 - var(--distance) * var(--distance));
+  --lift: calc(var(--falloff) * var(--falloff));
+  pointer-events: none;
+  width: 34px;
+  height: 2px;
+  border-radius: 2px;
+  background: hsl(var(--muted-foreground));
+  opacity: calc(var(--alpha) + (1 - var(--alpha)) * var(--lift));
+  transform-origin: left;
+  transform: scaleX(calc((var(--length) + (34 - var(--length)) * var(--lift)) / 34));
+}
+
+.toc-marks span[data-level="2"] {
+  --length: 16;
+  --alpha: .55;
+}
+
+.toc-marks span[data-active] {
+  --length: 24;
+  --alpha: 1;
+  background: hsl(var(--primary));
+}
+
+/* 目录从刻度右侧铺开。只拉伸纸面，不缩放文字，也不改变列表的滚动位置。 */
+.toc-popover {
+  width: 17rem;
+  --toc-fade: 20px;
+}
+
+.toc-popover::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 3px;
+  background: hsl(var(--background));
+  border: 1px solid hsl(var(--border) / .6);
+  border-radius: 13px;
+  transform-origin: left;
+}
+
+.dark .toc-popover::before {
+  background: hsl(var(--card));
+}
+
+.toc-popover[inert] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.toc-popover[inert]::before {
+  opacity: 0;
+  transform: scaleX(.15);
+}
+
+.toc-popover[inert] > nav {
+  opacity: 0;
+  transform: translateX(-8px);
+}
+
+.toc-popover > nav {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground) / .28) transparent;
+  mask-image: linear-gradient(transparent, #000 var(--toc-fade), #000 calc(100% - var(--toc-fade)), transparent);
+  padding-block: 14px;
+  scroll-padding-block: var(--toc-fade);
+  scrollbar-gutter: stable;
+  overflow-anchor: none;
+}
+
+.toc-popover .toc-entry {
+  font-size: 13px;
+  padding-block: 6px;
+  transition-duration: 80ms;
+}
+
+/* 刻度预览只强调文字，蓝色竖线只标记正文当前章节。 */
+.toc-popover .toc-entry[data-preview] {
+  color: hsl(var(--foreground));
+}
+
+.toc-popover .toc-entry[aria-current] {
+  color: hsl(var(--primary));
+  font-weight: 600;
+}
+
+.toc-entry[aria-current]::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 2px;
+  height: 1.125rem;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toc-marks span {
+    transition: transform 130ms var(--ease-travel), opacity 130ms ease-out, background-color 180ms;
+  }
+  .toc-popover::before {
+    transition: transform 220ms var(--ease-travel), opacity 140ms ease-out;
+  }
+  .toc-popover > nav {
+    transition: transform 160ms var(--ease-travel) 60ms, opacity 140ms ease-out 60ms;
+  }
+  .toc-popover[inert] { transition: visibility 0s 200ms; }
+  .toc-popover[inert]::before {
+    transition: transform 140ms ease-in 60ms, opacity 130ms ease-in 70ms;
+  }
+  .toc-popover[inert] > nav {
+    transition: opacity 100ms ease-out, transform 120ms ease-in;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toc-reveal { animation: none; }
+  .toc-marks span, .toc-entry { transition: none; }
+}
