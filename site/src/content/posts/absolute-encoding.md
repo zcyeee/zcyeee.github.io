@@ -390,5 +390,5 @@ $$
 
 # 参考资料
 
-1. [Attention Is All You Need](https://arxiv.org/abs/1706.03762)
-2. [The Annotated Transformer](https://nlp.seas.harvard.edu/annotated-transformer/)
+1. Ashish Vaswani et al. [*Attention Is All You Need*](https://arxiv.org/abs/1706.03762). NeurIPS 2017.
+2. Harvard NLP. [*The Annotated Transformer*](https://nlp.seas.harvard.edu/annotated-transformer/). 2022.

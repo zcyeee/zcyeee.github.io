@@ -397,15 +397,15 @@ Claude Code 的主循环本质上仍是一个 `while True`：调用模型、执�
 
 # 参考资料
 
-1. LangChain. *Improving Deep Agents with Harness Engineering*. LangChain Blog, 2026. [https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering](https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering)
-2. Anthropic. *Effective context engineering for AI agents*. [https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
-3. Yichao "Peak" Ji. *Context Engineering for AI Agents: Lessons from Building Manus*. [https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)
-4. Cognition. *Multi-Agents: What's Actually Working*. 2026. [https://cognition.com/blog/multi-agents-working](https://cognition.com/blog/multi-agents-working)
-5. Harrison Chase. *How and when to build multi-agent systems*. LangChain Blog, 2025. [https://www.langchain.com/blog/how-and-when-to-build-multi-agent-systems](https://www.langchain.com/blog/how-and-when-to-build-multi-agent-systems)
-6. Anthropic. *Introducing advanced tool use on the Claude Developer Platform*. [https://www.anthropic.com/engineering/advanced-tool-use](https://www.anthropic.com/engineering/advanced-tool-use)
-7. Anthropic. *Effective harnesses for long-running agents*. [https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)
-8. Anthropic. *Harness design for long-running application development*. [https://www.anthropic.com/engineering/harness-design-long-running-apps](https://www.anthropic.com/engineering/harness-design-long-running-apps)
-9. Anthropic. *Claude Code auto mode*. [https://www.anthropic.com/engineering/claude-code-auto-mode](https://www.anthropic.com/engineering/claude-code-auto-mode)
-10. Gergely Orosz. *How Claude Code is built*. The Pragmatic Engineer, 2025. [https://newsletter.pragmaticengineer.com/p/how-claude-code-is-built](https://newsletter.pragmaticengineer.com/p/how-claude-code-is-built)
-11. Latent Space. *Claude Code: Anthropic's Agent in Your Terminal*. 2025. [https://www.latent.space/p/claude-code](https://www.latent.space/p/claude-code)
-12. [777genius/claude-code-source-code-full](https://github.com/777genius/claude-code-source-code-full)
+1. LangChain. [*Improving Deep Agents with Harness Engineering*](https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering). 2026.
+2. Anthropic. [*Effective context engineering for AI agents*](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents).
+3. Yichao "Peak" Ji. [*Context Engineering for AI Agents: Lessons from Building Manus*](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus).
+4. Cognition. [*Multi-Agents: What's Actually Working*](https://cognition.com/blog/multi-agents-working). 2026.
+5. Harrison Chase. [*How and when to build multi-agent systems*](https://www.langchain.com/blog/how-and-when-to-build-multi-agent-systems). 2025.
+6. Anthropic. [*Introducing advanced tool use on the Claude Developer Platform*](https://www.anthropic.com/engineering/advanced-tool-use).
+7. Anthropic. [*Effective harnesses for long-running agents*](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents).
+8. Anthropic. [*Harness design for long-running application development*](https://www.anthropic.com/engineering/harness-design-long-running-apps).
+9. Anthropic. [*Claude Code auto mode*](https://www.anthropic.com/engineering/claude-code-auto-mode).
+10. Gergely Orosz. [*How Claude Code is built*](https://newsletter.pragmaticengineer.com/p/how-claude-code-is-built). 2025.
+11. Latent Space. [*Claude Code: Anthropic's Agent in Your Terminal*](https://www.latent.space/p/claude-code). 2025.
+12. 777genius. [*claude-code-source-code-full*](https://github.com/777genius/claude-code-source-code-full).

@@ -560,5 +560,5 @@ $$
 
 # 参考资料
 
-1. [RoFormer: Enhanced Transformer with Rotary Position Embedding](https://arxiv.org/abs/2104.09864)
-2. [Attention Is All You Need](https://arxiv.org/abs/1706.03762)
+1. Jianlin Su et al. [*RoFormer: Enhanced Transformer with Rotary Position Embedding*](https://arxiv.org/abs/2104.09864). 2021.
+2. Ashish Vaswani et al. [*Attention Is All You Need*](https://arxiv.org/abs/1706.03762). NeurIPS 2017.

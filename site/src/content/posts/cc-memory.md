@@ -460,6 +460,6 @@ handleStopHooks
 
 # 参考资料
 
-1. [Claude Code 官方文档：How Claude remembers your project](https://code.claude.com/docs/en/memory)
-2. [Anthropic Claude Code Releases](https://github.com/anthropics/claude-code/releases)
-3. [777genius/claude-code-source-code](https://github.com/777genius/claude-code-source-code)
+1. Anthropic. [*How Claude remembers your project*](https://code.claude.com/docs/en/memory).
+2. Anthropic. [*Claude Code Releases*](https://github.com/anthropics/claude-code/releases).
+3. 777genius. [*claude-code-source-code*](https://github.com/777genius/claude-code-source-code).

@@ -303,11 +303,10 @@ YaRN 还会配合注意力 logit 缩放。原因是上下文变长后，注意�
 
 ---
 
-
 # 参考资料
 
-1. [RoFormer: Enhanced Transformer with Rotary Position Embedding](https://arxiv.org/abs/2104.09864)
-2. [Extending Context Window of Large Language Models via Positional Interpolation](https://arxiv.org/abs/2306.15595)
-3. [YaRN: Efficient Context Window Extension of Large Language Models](https://arxiv.org/abs/2309.00071)
-4. [EleutherAI: Extending the RoPE](https://blog.eleuther.ai/yarn/)
-5. [Hugging Face: Utilities for Rotary Embedding](https://huggingface.co/docs/transformers/en/internal/rope_utils)
+1. Jianlin Su et al. [*RoFormer: Enhanced Transformer with Rotary Position Embedding*](https://arxiv.org/abs/2104.09864). 2021.
+2. Shouyuan Chen et al. [*Extending Context Window of Large Language Models via Positional Interpolation*](https://arxiv.org/abs/2306.15595). 2023.
+3. Bowen Peng et al. [*YaRN: Efficient Context Window Extension of Large Language Models*](https://arxiv.org/abs/2309.00071). ICLR 2024.
+4. EleutherAI. [*Extending the RoPE*](https://blog.eleuther.ai/yarn/).
+5. Hugging Face. [*Utilities for Rotary Embedding*](https://huggingface.co/docs/transformers/en/internal/rope_utils).

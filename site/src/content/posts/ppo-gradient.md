@@ -991,8 +991,8 @@ $$
 
 # 参考资料
 
-- John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, Oleg Klimov. *Proximal Policy Optimization Algorithms*. arXiv:1707.06347, 2017. [https://arxiv.org/abs/1707.06347](https://arxiv.org/abs/1707.06347)
-- John Schulman, Philipp Moritz, Sergey Levine, Michael Jordan, Pieter Abbeel. *High-Dimensional Continuous Control Using Generalized Advantage Estimation*. arXiv:1506.02438, 2015. [https://arxiv.org/abs/1506.02438](https://arxiv.org/abs/1506.02438)
-- John Schulman, Sergey Levine, Philipp Moritz, Michael I. Jordan, Pieter Abbeel. *Trust Region Policy Optimization*. ICML 2015. [https://proceedings.mlr.press/v37/schulman15.html](https://proceedings.mlr.press/v37/schulman15.html)
-- Sham Kakade, John Langford. *Approximately Optimal Approximate Reinforcement Learning*. ICML 2002. [https://people.eecs.berkeley.edu/~pabbeel/cs287-fa09/readings/KakadeLangford-icml2002.pdf](https://people.eecs.berkeley.edu/~pabbeel/cs287-fa09/readings/KakadeLangford-icml2002.pdf)
-- 猛猿. 人人都能看懂的 RL-PPO 理论知识. 知乎专栏. [https://zhuanlan.zhihu.com/p/7461863937](https://zhuanlan.zhihu.com/p/7461863937)
+1. John Schulman et al. [*Proximal Policy Optimization Algorithms*](https://arxiv.org/abs/1707.06347). 2017.
+2. John Schulman et al. [*High-Dimensional Continuous Control Using Generalized Advantage Estimation*](https://arxiv.org/abs/1506.02438). ICLR 2016.
+3. John Schulman et al. [*Trust Region Policy Optimization*](https://proceedings.mlr.press/v37/schulman15.html). ICML 2015.
+4. Sham Kakade et al. [*Approximately Optimal Approximate Reinforcement Learning*](https://people.eecs.berkeley.edu/~pabbeel/cs287-fa09/readings/KakadeLangford-icml2002.pdf). ICML 2002.
+5. 猛猿. [*人人都能看懂的 RL-PPO 理论知识*](https://zhuanlan.zhihu.com/p/7461863937).

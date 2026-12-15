@@ -390,7 +390,28 @@ def attention(Q, K, V):
 
 ---
 
-# 十三、注意事项
+# 十三、文末引用
+
+在文末用 `---` 与正文分隔，另起一行写 `# 参考资料`，空一行后从 `1.` 开始连续编号。即使只有一条也用有序列表。这个标题不加章节序号，站点会自动应用参考资料样式，生成目录和估算阅读时长时会跳过这一节。
+
+只给标题加斜体和链接，写成 `[*标题*](URL)`。作者、方法简称和年份放在链接外，不再重复列出网址或 arXiv 编号。
+
+- **论文**：多位作者写 `第一作者 et al.`，单人或团队署名直接写原名。已发表的论文写会议或期刊名和年份，预印本只写年份。正文常用的方法简称可在链接后用中文括号补充。
+- **博客**：写作者或机构名，年份可省略。无法确认署名时，可用来源平台名。
+- **文档与代码仓库**：写机构、项目名或仓库所有者，不必标年份。同一项目的多个页面可以合为一条，分别给标题加链接。
+
+例如，在 `# 参考资料` 下写：
+
+```markdown
+1. Zichen Liu et al. [*Understanding R1-Zero-Like Training: A Critical Perspective*](https://arxiv.org/abs/2503.20783)（Dr. GRPO）. COLM 2025.
+2. John Schulman et al. [*Proximal Policy Optimization Algorithms*](https://arxiv.org/abs/1707.06347). 2017.
+3. John Schulman. [*Approximating KL Divergence*](http://joschu.net/blog/kl-approx.html). 2020.
+4. Hugging Face TRL. [*GRPO Trainer*](https://huggingface.co/docs/trl/main/en/grpo_trainer).
+```
+
+---
+
+# 十四、注意事项
 
 1. **随意使用 `#` 标题**：不用再避开一次标题啦！由于渲染层会自动适配级联下调（将 `#` 转为 `<h2>`，`##` 转为 `<h3>` 等），请放心从 `#` 起步写作。
 2. **数学公式**：行内用 `$...$`，块级用 `$$...$$`，注意美元符号不要有多余空格
@@ -402,7 +423,7 @@ def attention(Q, K, V):
 
 # 参考资料
 
-1. [CommonMark 规范](https://commonmark.org)
-2. [GitHub Flavored Markdown 规范](https://github.github.com/gfm/)
-3. [KaTeX 支持的函数列表](https://katex.org/docs/supported.html)
-4. [highlight.js 支持的语言列表](https://highlightjs.org/static/demo/)
+1. CommonMark. [*CommonMark 规范*](https://commonmark.org).
+2. GitHub. [*GitHub Flavored Markdown 规范*](https://github.github.com/gfm/).
+3. KaTeX. [*支持的函数列表*](https://katex.org/docs/supported.html).
+4. highlight.js. [*支持的语言列表*](https://highlightjs.org/static/demo/).

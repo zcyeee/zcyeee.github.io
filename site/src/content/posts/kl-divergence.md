@@ -338,5 +338,5 @@ def KL(p_logits, q_logits):
 
 # 参考资料
 
-1. [KL 散度：Forward 与 Reverse](https://zhuanlan.zhihu.com/p/2024947723019843192)
-2. [RL 中的 KL 估计器选型：从数值无偏到梯度正确](https://xihuai18.github.io/reinforcement-learning/2025/12/01/kl-estimators-zh.html)
+1. 知乎专栏. [*KL 散度：Forward 与 Reverse*](https://zhuanlan.zhihu.com/p/2024947723019843192).
+2. Xihuai Leo Wang. [*RL 中的 KL 估计器选型：从数值无偏到梯度正确*](https://xihuai18.github.io/reinforcement-learning/2025/12/01/kl-estimators-zh.html). 2025.

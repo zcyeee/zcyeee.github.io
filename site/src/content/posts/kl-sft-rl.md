@@ -165,6 +165,6 @@ $$
 
 ---
 
-# 参考文献
+# 参考资料
 
-- Howard Chen, Noam Razin, Karthik Narasimhan, Danqi Chen. *Retaining by Doing: The Role of On-Policy Data in Mitigating Forgetting*. arXiv:2510.18874, 2025. [https://arxiv.org/abs/2510.18874](https://arxiv.org/abs/2510.18874)
+1. Howard Chen et al. [*Retaining by Doing: The Role of On-Policy Data in Mitigating Forgetting*](https://arxiv.org/abs/2510.18874). 2025.

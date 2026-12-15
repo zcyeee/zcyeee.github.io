@@ -8,8 +8,6 @@ excerpt: "配置 Cloudflare R2 作为个人图床，同时可生成自定义域�
 
 本文记录如何把 Cloudflare R2 配置成个人图床，并生成自定义域名格式的图片链接。日常上传/整理图片，更推荐交给 AI 助手（如 Cursor）用命令行自动化完成，而不是每次手动打开 PicGo；文中也保留了 PicGo 的配置方法，作为手动上传的备选方案。
 
-参考链接：[网站搭建全流程（含 DNS、nginx 配置详解）](https://juejin.cn/post/7589454621719396402#cloudflare-)
-
 ---
 
 # 一、目标效果
@@ -170,3 +168,9 @@ https://example.com/img/图片文件名.jpg
 ## 6. 图片能上传，但网页打不开
 
 按顺序检查：自定义域名是否已启用、域名 DNS 是否已生效、图片 URL 是否包含多余的 Bucket 前缀、对象路径是否正确（例如 `img/xxx.jpg`）。
+
+---
+
+# 参考资料
+
+1. 李星河. [*网站搭建全流程（含 DNS、nginx 配置详解）*](https://juejin.cn/post/7589454621719396402#cloudflare-). 2025.

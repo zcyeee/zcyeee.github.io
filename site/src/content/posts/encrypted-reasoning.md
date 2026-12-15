@@ -417,11 +417,11 @@ CoT Hack 主要分为两个难点：
 
 # 参考资料
 
-1. [Matthew Green: Let’s talk about encrypted reasoning](https://blog.cryptographyengineering.com/2026/05/29/fooling-around-with-encrypted-reasoning-blobs/)
-2. [archersama/open-open-reasoning](https://github.com/archersama/open-open-reasoning)
-3. [Anthropic: Extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking)
-4. [Amazon Bedrock: Claude thinking encryption](https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-thinking-encryption.html)
-5. [OpenAI Cookbook: Encrypted Reasoning Items](https://developers.openai.com/cookbook/examples/responses_api/reasoning_items)
-6. [Google Gemini: Thought signatures](https://ai.google.dev/gemini-api/docs/generate-content/thought-signatures)
-7. [Time Will Tell: Timing Side Channels via Output Token Count in Large Language Models](https://arxiv.org/abs/2412.15431)
-8. [Wiretapping LLMs: Network Side-Channel Attacks on Interactive LLM Services](https://eprint.iacr.org/2025/167)
+1. Matthew Green. [*Let’s talk about encrypted reasoning*](https://blog.cryptographyengineering.com/2026/05/29/fooling-around-with-encrypted-reasoning-blobs/). 2026.
+2. archersama. [*open-open-reasoning*](https://github.com/archersama/open-open-reasoning).
+3. Anthropic. [*Extended thinking*](https://platform.claude.com/docs/en/build-with-claude/extended-thinking).
+4. Amazon Bedrock. [*Claude thinking encryption*](https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-thinking-encryption.html).
+5. OpenAI Cookbook. [*Encrypted Reasoning Items*](https://developers.openai.com/cookbook/examples/responses_api/reasoning_items).
+6. Google Gemini. [*Thought signatures*](https://ai.google.dev/gemini-api/docs/generate-content/thought-signatures).
+7. Tianchen Zhang et al. [*Time Will Tell: Timing Side Channels via Output Token Count in Large Language Models*](https://arxiv.org/abs/2412.15431). 2024.
+8. Mahdi Soleimani et al. [*Wiretapping LLMs: Network Side-Channel Attacks on Interactive LLM Services*](https://eprint.iacr.org/2025/167). 2025.
