@@ -4,8 +4,7 @@
   transform: none;
 }
 
-/* A captured root stops hit testing on the real navigation. Capture only main,
-   with different names so a tall archive never stretches into a short profile. */
+/* 新页面只捕获 main，让真实导航在过渡期间仍可点击。 */
 html:not(.theme-reveal) {
   view-transition-name: none;
 }
@@ -30,9 +29,34 @@ html:not(.theme-reveal)::view-transition-new(*) {
     view-transition-name: var(--page-view);
   }
 
+  /* WebKit 绘制超长元素的旧快照时会掉帧。退出文章时把 article 交给根元素，
+     快照范围就只有视口，独立捕获的标题仍沿用原来的平移动画。 */
+  html:not(.theme-reveal):has(.article-exit) {
+    view-transition-name: article;
+  }
+
+  html:not(.theme-reveal):has(.article-exit) main {
+    view-transition-name: none;
+  }
+
+  /* 从旧快照中分离导航和页脚，不让它们随正文一起上移或和新页面重叠。 */
+  html:not(.theme-reveal):has(.article-exit) #site-header {
+    view-transition-name: article-exit-nav;
+  }
+
+  html:not(.theme-reveal):has(.article-exit) main + footer {
+    view-transition-name: article-exit-footer;
+  }
+
   html:not(.theme-reveal)::view-transition-old(*) {
     mix-blend-mode: normal;
     animation: page-exit 340ms ease-in-out both;
+  }
+
+  html:not(.theme-reveal)::view-transition-old(article-exit-nav),
+  html:not(.theme-reveal)::view-transition-old(article-exit-footer) {
+    display: none;
+    animation: none;
   }
 
   .profile-name, .profile-avatar {
@@ -82,7 +106,8 @@ html:not(.theme-reveal)::view-transition-new(*) {
     animation: page-exit 250ms ease-out both;
   }
 
-  .listing-return:not(.title-return) {
+  /* 没有共享标题时才主动淡入；原生侧滑已经展示过列表，不再从透明开始。 */
+  .listing-return.listing-reveal {
     animation: listing-reveal 640ms cubic-bezier(.52, 0, .22, 1);
   }
 
@@ -129,10 +154,11 @@ html:not(.theme-reveal)::view-transition-new(*) {
   to { opacity: 1; transform: none; }
 }
 
-/* 目标主题的颜色立即就位；圆心的日月图标在新视图中继续旋转。 */
-html.theme-reveal :not(.theme-icon),
-html.theme-reveal *::before,
-html.theme-reveal *::after {
+/* 只停用有颜色过渡的控件，避免给整篇正文及其伪元素逐一覆盖 transition。
+   圆心的日月图标在新视图中继续旋转。 */
+html.theme-reveal :is(a, button, .transition-colors, .transition-all, .text-link, .link-arrow,
+  .toc-marks span, .archive-month time, .blog-search kbd, .blog-search > svg),
+html.theme-reveal .page-number::before {
   transition: none !important;
 }
 
@@ -140,13 +166,4 @@ html.theme-reveal::view-transition-old(root),
 html.theme-reveal::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
-}
-
-html.theme-reveal::view-transition-new(root) {
-  animation: reveal-theme 750ms var(--ease-travel) both;
-}
-
-@keyframes reveal-theme {
-  from { clip-path: circle(0 at var(--theme-origin)); }
-  to { clip-path: circle(var(--theme-radius) at var(--theme-origin)); }
 }

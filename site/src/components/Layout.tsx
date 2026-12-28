@@ -6,7 +6,7 @@ import { usePostPrefetch } from '@/article/use-post-prefetch';
 import { useHydrationSafeSearchParams } from '@/hooks/use-hydration-safe-search-params';
 import { getScrollKey, titleInView, useReadingPosition } from '@/hooks/use-reading-position';
 import { SectionLink } from '@/components/SectionLink';
-import { ThemeToggle } from '@/components/ThemeToggle';
+import { SystemThemeSync, ThemeToggle } from '@/components/ThemeToggle';
 import { getPostBySlug } from '@/content/posts-loader';
 import './navigation.css';
 
@@ -160,13 +160,14 @@ export function Layout() {
 
   return (
     <div className="flex min-h-svh flex-col">
+      <SystemThemeSync />
       <ScrollRestoration getKey={getScrollKey} />
       <header data-share-hide="" id="site-header" className="nav-slide-down pointer-events-none fixed inset-x-0 top-0 z-50 pr-[var(--removed-body-scroll-bar-size,0px)]">
         <nav
           ref={navRef}
           aria-label="主导航"
           data-reading={showTitle || undefined}
-          className="site-nav pointer-events-auto relative mx-auto mt-4 grid w-[calc(100%-2rem)] max-w-[23rem] grid-cols-[minmax(0,1fr)_auto] items-center overflow-hidden rounded-full border py-0.5 pl-1.5 pr-0.5 backdrop-blur-xl"
+          className="site-nav pointer-events-auto relative mx-auto mt-4 grid w-[calc(100%-2rem)] max-w-[23rem] grid-cols-1 items-center overflow-hidden rounded-full border py-0.5 pl-1.5 pr-0.5 backdrop-blur-xl"
         >
           <div
             className={`nav-layer col-start-1 row-start-1 flex items-center ${showTitle ? '-translate-y-2 opacity-0' : ''}`}
@@ -204,8 +205,8 @@ export function Layout() {
           )}
           {articleTitle && (
             <>
-              {/* 目录入口独占一列，导航切换为文章标题时仍可操作；没有入口时不占宽度。 */}
-              <div id="article-toc-slot" className="col-start-2 row-start-1 flex" />
+              {/* 目录挂载后原位替换主题按钮，独立于导航层，阅读时仍可操作。 */}
+              <div id="article-toc-slot" className="col-start-1 row-start-1 flex justify-self-end" />
               <span
                 ref={progressRef}
                 aria-hidden="true"

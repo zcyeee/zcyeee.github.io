@@ -1,4 +1,4 @@
-import { animate, motion, useReducedMotion } from 'framer-motion';
+import { animate, AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   useEffect,
   useRef,
@@ -11,6 +11,7 @@ import { MARKDOWN_ROOT_ATTR, REFERENCE_TITLE } from './markdown-root';
 import { isReactSnapPrerender } from '@/lib/prerender';
 import { DesktopTocList, TocAnchor, TocRail } from './CompactToc';
 import { TocDrawer } from './TocDrawer';
+import { useTocTransition } from './use-toc-transition';
 
 /**
  * 三种目录共用正文的大节（h2）、小节（h3）、阅读位置和跳转逻辑。
@@ -218,11 +219,16 @@ export function ArticleToc({ contentRef, contentKey }: ArticleTocProps) {
   };
 
   const View = mode === 'wide' ? WideToc : mode === 'rail' ? TocRail : TocDrawer;
-  return <View key={current.key} items={current.items} activeIndex={activeIndex} onJump={onJump} />;
+  return (
+    <AnimatePresence key={current.key}>
+      <View key={mode} items={current.items} activeIndex={activeIndex} onJump={onJump} />
+    </AnimatePresence>
+  );
 }
 
 /** 宽屏球面目录。手动浏览走原生滚动，只有跟随正文时才主动调整位置。 */
 function WideToc({ items, activeIndex, onJump }: TocViewProps) {
+  const { present, motionProps } = useTocTransition('wide');
   const reduceMotion = useReducedMotion();
   const windowRef = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -312,10 +318,11 @@ function WideToc({ items, activeIndex, onJump }: TocViewProps) {
 
   return (
     // 右边缘停在正文区域左边缘（页面中线左侧 480px）再往左 28px；宽度扣掉这段距离和离视口左边的 20px
-    <aside data-share-hide="" className="absolute inset-y-0 right-[calc(50%_+_508px)] w-[min(15rem,calc(50vw_-_528px))]">
+    <aside inert={!present} data-share-hide="" className="absolute inset-y-0 right-[calc(50%_+_508px)] w-[min(15rem,calc(50vw_-_528px))]">
       {/* 窗口高 --toc-h 取视口高度的 70%，矮屏上至少给上下各留约 4rem，最矮 20rem、最高 44rem；
           竖直居中在导航栏以下的区域（中线比视口中线低 2rem） */}
-      <nav
+      <motion.nav
+        {...motionProps}
         aria-label="文章目录"
         onPointerEnter={event => {
           if (event.pointerType !== 'mouse') return;
@@ -328,7 +335,7 @@ function WideToc({ items, activeIndex, onJump }: TocViewProps) {
         }}
         onFocus={browseToFocused}
         onBlur={leaveFocus}
-        className="toc-reveal sticky top-[calc(50vh_+_2rem_-_var(--toc-h)_*_0.5)] [--toc-h:clamp(20rem,min(70vh,calc(100vh_-_12rem)),44rem)]"
+        className="toc-viewport [--toc-h:clamp(20rem,min(70vh,calc(100vh_-_12rem)),44rem)]"
       >
         {/* pl-1：窗口会裁切溢出，竖线上的高亮条比竖线宽，不留边会被切掉一半 */}
         <div
@@ -389,7 +396,7 @@ function WideToc({ items, activeIndex, onJump }: TocViewProps) {
             </DesktopTocList>
           </div>
         </div>
-      </nav>
+      </motion.nav>
     </aside>
   );
 }

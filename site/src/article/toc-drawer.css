@@ -139,6 +139,11 @@
   .toc-sheet:not([data-dragging]) { transition: transform 280ms var(--ease-travel); }
 }
 
+@keyframes tocReveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @keyframes tocSlide {
   from { transform: translateY(100%); }
 }

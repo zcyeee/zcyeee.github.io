@@ -121,13 +121,10 @@ pre[data-block-style="display"] code.hljs {
   color: inherit !important;
 }
 
-/* 文章目录要等挂载后量完标题才出现（见 ArticleToc），淡入，不要突然冒出来 */
-.toc-reveal {
-  animation: tocReveal 300ms ease-out both;
-}
-@keyframes tocReveal {
-  from { opacity: 0; }
-  to { opacity: 1; }
+/* 两种侧栏共用同一条中线，切换时只需横向过渡。 */
+.toc-viewport {
+  position: sticky;
+  top: calc(50vh + 2rem - var(--toc-h) / 2);
 }
 
 /* 阅读时两端向后弯，移入后展平，只留一小段渐隐提示还有内容。 */
@@ -185,10 +182,6 @@ pre[data-block-style="display"] code.hljs {
 .toc-rail {
   --toc-h: min(70vh, 44rem, 100vh - 6rem);
   left: clamp(4px, 25% - 250px, 28px);
-}
-
-.toc-rail > .toc-reveal {
-  top: calc(50vh + 2rem - var(--toc-h) / 2);
 }
 
 /* 高度和命中区域不动。以指针为峰值，在上下各约三条刻度内平滑衰减到原长。 */
@@ -310,6 +303,5 @@ pre[data-block-style="display"] code.hljs {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .toc-reveal { animation: none; }
   .toc-marks span, .toc-entry { transition: none; }
 }

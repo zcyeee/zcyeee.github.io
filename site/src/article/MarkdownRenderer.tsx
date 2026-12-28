@@ -128,9 +128,9 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
                             {children}
                         </blockquote>
                     ),
-                    // Table styling
+                    // 让 KaTeX 的绝对定位 MathML 层也被横向滚动容器约束，不撑宽手机视口。
                     table: ({ children }) => (
-                        <div className="overflow-x-auto my-4">
+                        <div className="relative overflow-x-auto my-4">
                             <table className="w-full border-collapse text-sm">{children}</table>
                         </div>
                     ),

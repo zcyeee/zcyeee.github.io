@@ -10,7 +10,9 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
+import { motion } from 'framer-motion';
 import type { TocViewProps } from './ArticleToc';
+import { useTocTransition } from './use-toc-transition';
 
 const OPEN_DELAY = 160;
 const CLOSE_DELAY = 220;
@@ -118,6 +120,7 @@ function followRail(list: HTMLElement, aim: RailAim, height: number) {
 }
 
 export function TocRail(props: TocViewProps) {
+  const { present, motionProps } = useTocTransition('rail');
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -175,6 +178,7 @@ export function TocRail(props: TocViewProps) {
   };
 
   useEffect(() => {
+    if (!present) return;
     const dismiss = (event: PointerEvent) => {
       if (!root.current?.contains(event.target as Node)) close();
     };
@@ -190,11 +194,11 @@ export function TocRail(props: TocViewProps) {
       document.removeEventListener('pointerdown', dismiss);
       document.removeEventListener('keydown', escape);
     };
-  }, []);
+  }, [present]);
 
   return (
-    <aside data-share-hide="" className="toc-rail pointer-events-none absolute inset-y-0 z-20">
-      <div ref={viewport} className="toc-reveal sticky flex h-[var(--toc-h)] items-center">
+    <aside inert={!present} data-share-hide="" className="toc-rail pointer-events-none absolute inset-y-0 z-20">
+      <motion.div {...motionProps} ref={viewport} className="toc-viewport flex h-[var(--toc-h)] items-center">
         <div
           ref={root}
           className="pointer-events-auto relative flex items-center"
@@ -266,7 +270,7 @@ export function TocRail(props: TocViewProps) {
             />
           </div>
         </div>
-      </div>
+      </motion.div>
     </aside>
   );
 }

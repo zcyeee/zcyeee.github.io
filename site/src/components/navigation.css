@@ -16,6 +16,18 @@
   --nav-depth: calc(.12 + .22 * var(--nav-lift));
 }
 
+/* 两个按钮在同一格内交替显示，不改变导航链接的宽度。退场的目录入口不再占位。 */
+.site-nav:has(.toc-trigger:not([inert])) .theme-toggle {
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  scale: .75;
+}
+
+.site-nav:has(.toc-trigger:not([inert])) .reading-title {
+  padding-right: calc(1rem + 2.75rem);
+}
+
 /* 保持 36px 的视觉高度，链接和主题按钮的实际热区为 44px。 */
 .nav-indicator {
   position: absolute;
@@ -58,7 +70,15 @@
   }
 
   .nav-layer {
-    transition: transform 320ms var(--ease-travel), opacity 240ms var(--ease-enter);
+    transition: transform 320ms var(--ease-travel), opacity 240ms var(--ease-enter), padding-right 220ms var(--ease-travel);
+  }
+
+  .site-nav .theme-toggle {
+    transition: color 150ms, opacity 180ms ease-out 40ms, scale 180ms var(--ease-travel) 40ms;
+  }
+
+  .site-nav:has(.toc-trigger:not([inert])) .theme-toggle {
+    transition: opacity 120ms ease-out, scale 120ms ease-out, visibility 0s 120ms;
   }
 
   .theme-toggle > span {

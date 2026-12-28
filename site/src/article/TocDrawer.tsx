@@ -1,9 +1,12 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import * as Dialog from '@radix-ui/react-dialog';
+import { motion } from 'framer-motion';
 import { List, X } from 'lucide-react';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import type { TocViewProps } from './ArticleToc';
 import { TocAnchor } from './CompactToc';
+import { useTocTransition } from './use-toc-transition';
 import './toc-drawer.css';
 
 /** 列表两端渐隐区的高度，与 toc-drawer.css 里的 scroll-padding 一致 */
@@ -147,6 +150,7 @@ function DrawerContents({ items, activeIndex, onJump, handlers }: DrawerContents
     <>
       <div className="toc-sheet-head" {...handlers}>
         <Dialog.Title>文章目录</Dialog.Title>
+        <ThemeToggle />
         <Dialog.Close aria-label="关闭目录" className="toc-sheet-close"><X size={16} /></Dialog.Close>
       </div>
       <nav ref={list} aria-label="文章目录">
@@ -168,6 +172,7 @@ function DrawerContents({ items, activeIndex, onJump, handlers }: DrawerContents
 }
 
 export function TocDrawer(props: TocViewProps) {
+  const { present, motionProps } = useTocTransition('drawer');
   const [open, setOpen] = useState(false);
   const pending = useRef<number | null>(null);
   const { sheet, backdrop, handlers } = usePullToDismiss(() => setOpen(false));
@@ -176,15 +181,15 @@ export function TocDrawer(props: TocViewProps) {
 
   return (
     <Dialog.Root
-      open={open}
+      open={open && present}
       onOpenChange={next => {
         if (next) pending.current = null;
         setOpen(next);
       }}
     >
       {createPortal(
-        <Dialog.Trigger aria-label="文章目录" title="文章目录" className="toc-trigger">
-          <List size={19} />
+        <Dialog.Trigger inert={!present} aria-label="文章目录" title="文章目录" className="toc-trigger">
+          <motion.span {...motionProps}><List size={19} /></motion.span>
         </Dialog.Trigger>,
         slot,
       )}

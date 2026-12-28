@@ -11,8 +11,7 @@
  * 首屏复用预渲染 DOM 要求两处生成完全一致的根节点，所以必须共用同一份定义，
  * 避免哪天改了 class 而另一处没跟上，导致 hydration 不匹配。
  */
-export const markdownRootClass =
-  'prose max-w-none text-[0.9375rem] leading-[1.75] lg:text-[15.5px]';
+export const markdownRootClass = 'prose max-w-none leading-[1.75]';
 
 export const MARKDOWN_ROOT_ATTR = 'data-markdown-root';
 
