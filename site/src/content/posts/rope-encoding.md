@@ -125,8 +125,8 @@ $$
 <rect x="680" y="286" width="174" height="36" rx="7" fill="#FAEEDA" stroke="#BA7517" stroke-width="0.75"/>
 <rect x="680" y="334" width="174" height="36" rx="7" fill="#FAEEDA" stroke="#BA7517" stroke-width="0.75"/>
 <rect x="680" y="382" width="174" height="36" rx="7" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.75"/>
-<text x="767" y="304" font-size="12.5" text-anchor="middle" dominant-baseline="central" fill="#633806">Q̃ᵢ · 已旋转</text>
-<text x="767" y="352" font-size="12.5" text-anchor="middle" dominant-baseline="central" fill="#633806">K̃ᵢ · 已旋转</text>
+<text x="767" y="304" font-size="12.5" text-anchor="middle" dominant-baseline="central" fill="#633806" aria-label="Q̃ᵢ · 已旋转">Q<tspan dx="-8.5" dy="-7">~</tspan><tspan dx="1" dy="7">ᵢ · 已旋转</tspan></text>
+<text x="767" y="352" font-size="12.5" text-anchor="middle" dominant-baseline="central" fill="#633806" aria-label="K̃ᵢ · 已旋转">K<tspan dx="-8" dy="-7">~</tspan><tspan dx="0.5" dy="7">ᵢ · 已旋转</tspan></text>
 <text x="767" y="400" font-size="12.5" text-anchor="middle" dominant-baseline="central" fill="#085041">Vᵢ · 保持不变</text>
 </svg>
 </div>

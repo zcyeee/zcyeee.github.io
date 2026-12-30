@@ -459,11 +459,11 @@ $$
 
 # 参考资料
 
-1. John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, Oleg Klimov. *Proximal Policy Optimization Algorithms*. arXiv:1707.06347, 2017. [https://arxiv.org/abs/1707.06347](https://arxiv.org/abs/1707.06347)
-2. Jacob Hilton, Karl Cobbe, John Schulman. *Batch Size-invariance for Policy Optimization*. NeurIPS 2022. [https://arxiv.org/abs/2110.00641](https://arxiv.org/abs/2110.00641)
-3. Feng Yao, Liyuan Liu, Dinghuai Zhang, Chengyu Dong, Jingbo Shang, Jianfeng Gao. *On the Rollout-Training Mismatch in Modern RL Systems*. NeurIPS 2025 Workshop. [https://openreview.net/forum?id=8MHqvb4lK9](https://openreview.net/forum?id=8MHqvb4lK9)
-4. Chujie Zheng et al. *Group Sequence Policy Optimization*. arXiv:2507.18071, 2025. [https://arxiv.org/abs/2507.18071](https://arxiv.org/abs/2507.18071)
-5. Wenhan Ma et al. *Stabilizing MoE Reinforcement Learning by Aligning Training and Inference Routers*. ICML 2026. [https://arxiv.org/abs/2510.11370](https://arxiv.org/abs/2510.11370)
-6. Ling Team, Inclusion AI. *Every Step Evolves: Scaling Reinforcement Learning for Trillion-Scale Thinking Model*. arXiv:2510.18855, 2025. [https://arxiv.org/abs/2510.18855](https://arxiv.org/abs/2510.18855)
-7. Yingru Li et al. *Trust Region Masking for Long-Horizon LLM Reinforcement Learning*. arXiv:2512.23075, 2025. [https://arxiv.org/abs/2512.23075](https://arxiv.org/abs/2512.23075)
-8. verl Documentation. *Mathematical Formulations of Rollout Correction Methods in verl*. [https://verl.readthedocs.io/en/latest/algo/rollout_corr_math.html](https://verl.readthedocs.io/en/latest/algo/rollout_corr_math.html)
+1. John Schulman et al. [*Proximal Policy Optimization Algorithms*](https://arxiv.org/abs/1707.06347). 2017.
+2. Jacob Hilton et al. [*Batch Size-invariance for Policy Optimization*](https://arxiv.org/abs/2110.00641). NeurIPS 2022.
+3. Feng Yao et al. [*On the Rollout-Training Mismatch in Modern RL Systems*](https://openreview.net/forum?id=8MHqvb4lK9). NeurIPS 2025 Workshop.
+4. Chujie Zheng et al. [*Group Sequence Policy Optimization*](https://arxiv.org/abs/2507.18071). 2025.
+5. Wenhan Ma et al. [*Stabilizing MoE Reinforcement Learning by Aligning Training and Inference Routers*](https://arxiv.org/abs/2510.11370). ICML 2026.
+6. Ling Team. [*Every Step Evolves: Scaling Reinforcement Learning for Trillion-Scale Thinking Model*](https://arxiv.org/abs/2510.18855). 2025.
+7. Yingru Li et al. [*Trust Region Masking for Long-Horizon LLM Reinforcement Learning*](https://arxiv.org/abs/2512.23075). 2025.
+8. verl. [*Mathematical Formulations of Rollout Correction Methods in verl*](https://verl.readthedocs.io/en/latest/algo/rollout_corr_math.html).
