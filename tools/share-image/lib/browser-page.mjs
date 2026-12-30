@@ -132,7 +132,8 @@ export function measureBlocks() {
         };
     });
 
-    return { blocks, articleBottom: offsets(prose.closest('article')).bottom };
+    const articleBottom = blocks.at(-1)?.bottom ?? offsets(prose.closest('article')).bottom;
+    return { blocks, articleBottom };
 }
 
 /** Widens the gap at every seam so neither side of a cut looks cramped. */

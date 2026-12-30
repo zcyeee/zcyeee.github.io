@@ -148,10 +148,11 @@ async function renderPost(options) {
         const title = await page.evaluate(prepareForExport, { barHeight });
         await sleep(200);
 
+        const bottomPad = cutGap / 2;
         const initial = await page.evaluate(measureBlocks);
         const { target, cutIndices } = planPages(initial.blocks, {
             startY: 0,
-            endY: initial.articleBottom + 20,
+            endY: initial.articleBottom + bottomPad,
             pageHeight: options.height,
             maxHeight: options.maxHeight,
             balance: options.balance,
@@ -165,7 +166,7 @@ async function renderPost(options) {
         const boundaries = [
             0,
             ...cutIndices.map((i) => (final.blocks[i].bottom + final.blocks[i + 1].top) / 2),
-            final.articleBottom + 20,
+            final.articleBottom + bottomPad,
         ];
         const count = boundaries.length - 1;
         console.log(`《${title}》正文 ${Math.round(initial.articleBottom)}px，目标 ${Math.round(target)}px/张，共 ${count} 张`);

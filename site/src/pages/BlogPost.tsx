@@ -74,12 +74,12 @@ export function BlogPost() {
                 <section data-article-header="" className="pt-1.5 sm:pt-2.5">
                     <div className="article-frame">
                         <div className="px-1 md:px-6">
-                            <p className="enter-up-sm mb-3 flex flex-wrap items-center gap-x-2 text-xs sm:text-sm text-muted-foreground">
+                            <p data-share-hide="" className="enter-up-sm mb-3 flex flex-wrap items-center gap-x-2 text-xs sm:text-sm text-muted-foreground">
                                 <span className="font-medium text-primary">{post.category}</span>
-                                <span data-share-hide="" aria-hidden="true">·</span>
-                                <time data-share-hide="" dateTime={post.date}>{post.date}</time>
-                                <span data-share-hide="" aria-hidden="true">·</span>
-                                <span data-share-hide="">{post.readTime}</span>
+                                <span aria-hidden="true">·</span>
+                                <time dateTime={post.date}>{post.date}</time>
+                                <span aria-hidden="true">·</span>
+                                <span>{post.readTime}</span>
                             </p>
                             <h1 tabIndex={-1} className="relative z-10 w-fit origin-top-left text-2xl font-semibold leading-snug outline-none md:text-3xl">{post.title}</h1>
                         </div>

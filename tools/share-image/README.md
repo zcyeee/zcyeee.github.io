@@ -103,7 +103,7 @@ out/<slug>/
 | `lib/browser-page.mjs` | 在浏览器里执行的代码：清理页面、测量块位置、翻页 |
 | `lib/split.mjs` | 纯算法：候选切点筛选 + 动态规划分页 |
 
-站点用 `data-markdown-root` 标记正文，`data-article-header` / `data-article-body` 标记文章布局。导航、目录、日期、阅读时间、分享区和站点页脚用 `data-share-hide` 排除，不依赖具体的间距类或按钮文字。新增只在网页显示的内容时也可添加这一属性。
+站点用 `data-markdown-root` 标记正文，`data-article-header` / `data-article-body` 标记文章布局。导航、目录、分类、日期、阅读时间、分享区和站点页脚用 `data-share-hide` 排除，不依赖具体的间距类或按钮文字。新增只在网页显示的内容时也可添加这一属性。
 
 想改**版面**（跳过哪些章节、代码块与表格的样式、页脚条外观）改 `lib/browser-page.mjs` 的 `prepareForExport`；想改**切割策略**（禁止规则、惩罚分、代价函数）改 `lib/split.mjs`。
 
