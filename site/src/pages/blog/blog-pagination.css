@@ -40,9 +40,4 @@ main:has(.blog-pagination) {
     opacity: 0;
     transition: opacity 240ms ease-in;
   }
-
-  .page-row {
-    --motion-offset: 8px;
-    animation: enterUp 380ms var(--ease-enter) backwards;
-  }
 }

@@ -56,7 +56,7 @@ type PostRowProps = {
   post: PostMeta;
   page: number;
   keyword: string;
-  mode: 'initial' | 'filter' | 'page';
+  mode: 'browse' | 'filter';
   index: number;
 };
 
@@ -86,7 +86,7 @@ function PostRow({ post, page, keyword, mode, index }: PostRowProps) {
       </div>
     </ArticleLink>
   );
-  if (mode !== 'initial') return row;
+  if (mode === 'filter') return row;
   return <AnimatedSection delay={Math.min(index, 3) * 0.09} amount={0} margin="60px">{row}</AnimatedSection>;
 }
 
@@ -96,7 +96,7 @@ export function Blog() {
   const params = useHydrationSafeSearchParams();
   const query = params.get('q') ?? '';
   const category = CATEGORIES.find(name => name === params.get('category')) ?? '';
-  const [mode, setMode] = useState<PostRowProps['mode']>('initial');
+  const [mode, setMode] = useState<PostRowProps['mode']>('browse');
   const reduceMotion = useReducedMotion();
   const [requestedPage, setRequestedPage] = useState<number | null>(null);
   const writing = useRef<HTMLElement>(null);
@@ -127,7 +127,7 @@ export function Blog() {
       const next = new URLSearchParams(params);
       if (selectedPage === 1) next.delete('page');
       else next.set('page', String(selectedPage));
-      setMode('page');
+      setMode('browse');
       setParams(next, { replace: true, preventScrollReset: true, flushSync: true });
       // 从刊头到页码能放进一屏时完整展示刊头，否则只在列表开头被遮住时重新定位。
       const section = writing.current;
@@ -158,7 +158,7 @@ export function Blog() {
   };
 
   return (
-    <div className="mx-auto -mt-2 max-w-5xl px-6 pb-9 sm:px-10 sm:pb-12">
+    <div className="mx-auto -mt-2 max-w-5xl px-6 pb-6 sm:px-10 sm:pb-8">
       <Masthead />
       {featured.length > 0 && (
         <section className="enter-up grid grid-cols-[auto_1fr] items-start gap-5 border-y border-border/75 py-4 [animation-delay:180ms] sm:grid-cols-[6rem_1fr] sm:gap-7 sm:py-5 md:items-center">
@@ -189,8 +189,6 @@ export function Blog() {
             {posts.map((post, index) => (
               <motion.div
                 key={post.slug}
-                className={mode === 'page' ? 'page-row' : undefined}
-                style={mode === 'page' ? { animationDelay: `${Math.min(index, 4) * 50}ms` } : undefined}
                 layout={mode === 'filter' && !reduceMotion ? 'position' : false}
                 initial={false}
                 animate={{ opacity: 1, pointerEvents: 'auto' }}

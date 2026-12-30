@@ -65,9 +65,7 @@ export function BlogPost() {
 
     return (
         <div>
-            {/* 目录吸附的活动范围：从页头顶端到正文区域底边。页面一打开目录就已停在吸附位置，
-                读完正文才随正文底边离开，所以文末的分享栏不能放进这个容器 */}
-            <div ref={articleRef} className="relative">
+            <div ref={articleRef}>
                 <ArticleToc contentRef={articleRef} contentKey={tocKey} />
 
                 {/* Header — metadata is always available immediately (sync).

@@ -219,7 +219,7 @@ export function Layout() {
 
       <main
         data-article={slug}
-        className="flex-1 pt-24"
+        className="flex-1 pt-[86px] sm:pt-[77px]"
         style={{ '--page-view': slug ? 'article' : `section-${activeIndex}` } as CSSProperties}
       >
         <Outlet />
@@ -228,7 +228,7 @@ export function Layout() {
       {/* 文章页的小帆船已经分隔了正文和页脚。 */}
       <footer data-share-hide="" className={articleTitle ? 'article-frame' : 'mx-auto w-full max-w-5xl px-6 sm:px-10'}>
         <div className={`flex items-center justify-between text-xs text-muted-foreground ${
-          articleTitle ? 'px-1 pb-6 pt-2 md:px-6' : 'border-t border-border/70 py-7'
+          articleTitle ? 'px-1 pb-6 pt-2 md:px-6' : 'border-t border-border/70 py-4 sm:py-5'
         }`}>
           <p>{siteConfig.footerText}</p>
           <a className="inline-flex items-center gap-1.5 py-1 hover:text-primary" href={`${siteConfig.siteUrl}/rss.xml`} type="application/rss+xml">

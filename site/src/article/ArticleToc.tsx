@@ -42,10 +42,7 @@ export interface TocViewProps {
 }
 
 interface ArticleTocProps {
-  /**
-   * 目录的定位容器，也是目录吸附的活动范围：须为 relative、占满页面宽度、从页头顶端延伸到正文区域底边。
-   * 标题从其中的正文根节点收集。
-   */
+  /** 从该容器内的正文根节点收集标题。 */
   contentRef: RefObject<HTMLElement | null>;
   /** 正文渲染出来后给出、换一篇时随之变化；正文还没出来时为 null */
   contentKey: string | null;
@@ -318,9 +315,7 @@ function WideToc({ items, activeIndex, onJump }: TocViewProps) {
 
   return (
     // 右边缘停在正文区域左边缘（页面中线左侧 480px）再往左 28px；宽度扣掉这段距离和离视口左边的 20px
-    <aside inert={!present} data-share-hide="" className="absolute inset-y-0 right-[calc(50%_+_508px)] w-[min(15rem,calc(50vw_-_528px))]">
-      {/* 窗口高 --toc-h 取视口高度的 70%，矮屏上至少给上下各留约 4rem，最矮 20rem、最高 44rem；
-          竖直居中在导航栏以下的区域（中线比视口中线低 2rem） */}
+    <aside inert={!present} data-share-hide="" className="toc-viewport right-[calc(50%_+_508px)] w-[min(15rem,calc(50vw_-_528px))]">
       <motion.nav
         {...motionProps}
         aria-label="文章目录"
@@ -335,7 +330,6 @@ function WideToc({ items, activeIndex, onJump }: TocViewProps) {
         }}
         onFocus={browseToFocused}
         onBlur={leaveFocus}
-        className="toc-viewport [--toc-h:clamp(20rem,min(70vh,calc(100vh_-_12rem)),44rem)]"
       >
         {/* pl-1：窗口会裁切溢出，竖线上的高亮条比竖线宽，不留边会被切掉一半 */}
         <div

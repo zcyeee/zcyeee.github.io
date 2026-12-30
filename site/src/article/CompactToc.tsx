@@ -197,8 +197,8 @@ export function TocRail(props: TocViewProps) {
   }, [present]);
 
   return (
-    <aside inert={!present} data-share-hide="" className="toc-rail pointer-events-none absolute inset-y-0 z-20">
-      <motion.div {...motionProps} ref={viewport} className="toc-viewport flex h-[var(--toc-h)] items-center">
+    <aside inert={!present} data-share-hide="" className="toc-viewport toc-rail pointer-events-none z-20">
+      <motion.div {...motionProps} ref={viewport} className="flex h-[var(--toc-h)] items-center">
         <div
           ref={root}
           className="pointer-events-auto relative flex items-center"

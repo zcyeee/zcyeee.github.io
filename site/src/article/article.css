@@ -121,9 +121,11 @@ pre[data-block-style="display"] code.hljs {
   color: inherit !important;
 }
 
-/* 两种侧栏共用同一条中线，切换时只需横向过渡。 */
+/* 两种侧栏都固定在导航栏下方的视口中线，不随正文底边上移。 */
 .toc-viewport {
-  position: sticky;
+  /* 极矮窗口也要让目录底部留在视口内。 */
+  --toc-h: min(100vh - 6rem, clamp(20rem, min(70vh, 100vh - 12rem), 44rem));
+  position: fixed;
   top: calc(50vh + 2rem - var(--toc-h) / 2);
 }
 

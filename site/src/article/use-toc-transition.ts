@@ -2,7 +2,7 @@ import { useIsPresent } from 'framer-motion';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-/** 只移动吸附窗口或按钮内的图标，整篇文章高的定位容器和导航热区保持不动。 */
+/** 只移动侧栏内容或按钮内的图标，定位容器和导航热区保持不动。 */
 export function useTocTransition(mode: 'wide' | 'rail' | 'drawer') {
   const present = useIsPresent();
   const hidden = mode === 'drawer'
